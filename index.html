@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CYBER-DECK V3.0.12</title>
+    <title>CYBER-DECK V3.0.13</title>
     <meta name="description"
           content="A cyberpunk-style HTML navigation page - your personal cyber deck for quick access to favorite websites.">
     <meta name="theme-color" content="#050508" media="(prefers-color-scheme: dark)">
@@ -2244,6 +2244,11 @@
             height: 0;
             pointer-events: none;
             z-index: 25;
+            visibility: hidden;
+        }
+
+        .drone-ring-menu.is-open {
+            visibility: visible;
         }
 
         .drone-ring-btn {
@@ -2994,7 +2999,7 @@
         .drone-tool-btn {
             background: transparent;
             border: none;
-            color: var(--text-muted);
+            color: var(--text-sub);
             cursor: pointer;
             font-size: 0.78rem;
             padding: 2px 4px;
@@ -3440,7 +3445,7 @@
     <aside class="sidebar" id="sidebar" aria-label="系统状态面板">
         <!-- 版本号定在这里：SECURE_TIME 之上，小改动时只递增最后一位 -->
         <div class="side-panel version-strip">
-            <span class="version-badge">V3.0.12</span>
+            <span class="version-badge">V3.0.13</span>
         </div>
         <div class="side-panel clock-wrap">
             <div class="clock-label"><span class="status-beacon" aria-hidden="true"></span><span>SECURE_TIME</span></div>
@@ -3588,20 +3593,20 @@
         <div class="drone-holo-ring" id="drone-holo-ring" aria-hidden="true"></div>
 
         <!-- 专注模式时间 HUD 倒计时 -->
-        <div class="drone-focus-badge" id="drone-focus-badge" role="timer" aria-label="专注守望倒计时" title="点击可暂停或结束专注模式">
+        <div class="drone-focus-badge" id="drone-focus-badge" role="timer" tabindex="0" aria-label="专注守望倒计时" title="点击可暂停或结束专注模式">
             <span>⏱ FOCUS:</span><span id="focus-time-left">25:00</span>
         </div>
 
         <!-- 迷你高科技动力电量 HUD 指示条 -->
         <div class="drone-batt-hud" id="drone-batt-hud" title="机体动力电量 · 低于20%虚弱牢骚 · 0%彻底断电宕机">
-            <div class="drone-batt-bar"><div class="drone-batt-fill" id="drone-batt-fill" style="width: 100%;"></div></div>
+            <div class="drone-batt-bar" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100" aria-label="伴侣动力电量"><div class="drone-batt-fill" id="drone-batt-fill" style="width: 100%;"></div></div>
             <span class="drone-batt-text" id="drone-batt-text">100%</span>
         </div>
 
         <div class="drone-sleep-z" aria-hidden="true">zZ</div>
 
         <!-- 核心无人机机体 (直接点击机体即可呼出战术选项) -->
-        <div class="drone-core" id="drone-core" role="button" aria-haspopup="true" aria-expanded="false" aria-label="全息机甲伴侣核心">
+        <div class="drone-core" id="drone-core" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-label="全息机甲伴侣核心">
             <div class="drone-avatar-wrap" id="drone-avatar-wrap">
                 <svg class="drone-svg" id="drone-svg" viewBox="0 0 100 80" width="80" height="60" aria-hidden="true">
                     <!-- 形态 1: 游隼侦察机 (Falcon Scout) -->
@@ -3695,12 +3700,13 @@
         <div class="drone-hud-tag" id="drone-hud-tag" aria-hidden="true">[ TACTICAL_COMMAND ]</div>
 
         <!-- 全息对话气泡 -->
-        <div class="drone-bubble" id="drone-bubble" aria-live="polite">
+        <div class="drone-bubble" id="drone-bubble">
+            <div class="sr-only" id="drone-sr-announce" role="status" aria-live="polite" aria-atomic="true"></div>
             <div class="drone-bubble-header">
                 <div class="drone-bubble-title-wrap">
                     <span id="drone-name-display">// A.X.E.L.</span>
                     <button type="button" class="drone-rename-btn" id="drone-rename-btn" title="自定义伴侣命名" aria-label="修改伴侣名称">✎</button>
-                    <button type="button" class="drone-chassis-btn" id="drone-chassis-btn" title="点击切换机体形态 (游隼/泰坦/机械猫)">FALCON ⇄</button>
+                    <button type="button" class="drone-chassis-btn" id="drone-chassis-btn" title="点击切换机体形态 (游隼/泰坦/机械猫)" aria-label="切换机体形态">FALCON ⇄</button>
                     <span class="drone-affinity-badge" id="drone-affinity-badge" title="伴侣好感度与羁绊称号">♥ 50 PARTNER</span>
                 </div>
                 <div class="drone-header-tools">
@@ -5963,8 +5969,9 @@
             if (!state.chassis) state.chassis = 'falcon';
             if (typeof state.affinity !== 'number') state.affinity = 50;
             state.affinity = Math.max(0, Math.min(100, Math.round(state.affinity)));
-            if (typeof state.level !== 'number' || state.level < 1) state.level = 1;
+            if (typeof state.level !== 'number' || state.level < 1 || state.level > 5) state.level = Math.max(1, Math.min(5, Math.round(state.level) || 1));
             if (typeof state.coatIdx !== 'number') state.coatIdx = 0;
+            state.coatIdx = Math.max(0, state.coatIdx % COATS.length);
             if (typeof state.feeds !== 'number') state.feeds = 0;
             if (typeof state.battery !== 'number') state.battery = 100;
             state.battery = Math.max(0, Math.min(100, Math.round(state.battery)));
@@ -6164,10 +6171,10 @@
                 { id: 'neko', label: 'NEKO ⇄', name: '赛博机械猫', intro: '【赛博猫咪型·柔性伴侣】脉冲猫耳与机尾展开！喵呜~ 软萌伴侣上线，摸头更舒服啦！' }
             ];
 
-            function applyChassis(chassisId, announce = false) {
+            function applyChassis(chassisId, announce = false, persist = true) {
                 const found = CHASSIS_TYPES.find(c => c.id === chassisId) || CHASSIS_TYPES[0];
                 state.chassis = found.id;
-                saveState();
+                if (persist) saveState();
 
                 if (widget) {
                     widget.setAttribute('data-chassis', found.id);
@@ -6191,8 +6198,9 @@
 
             function cycleChassis() {
                 const curIdx = CHASSIS_TYPES.findIndex(c => c.id === state.chassis);
-                const nextIdx = (curIdx + 1) % CHASSIS_TYPES.length;
-                applyChassis(CHASSIS_TYPES[nextIdx].id, true);
+                const safeIdx = curIdx >= 0 ? curIdx : 0;
+                const nextIdx = (safeIdx + 1) % CHASSIS_TYPES.length;
+                applyChassis(CHASSIS_TYPES[nextIdx].id, true, true);
             }
 
             function updateNameDisplay() {
@@ -6281,6 +6289,8 @@
             }
 
             // --- 昼夜作息与作息提醒检测 ---
+            let lastCircadianSpeech = 0;
+
             function checkCircadian() {
                 if (!widget) return;
                 const now = new Date();
@@ -6289,20 +6299,31 @@
 
                 if (isNight) {
                     widget.classList.add('is-night-owl');
+                    const nowTs = Date.now();
+                    if (nowTs - lastCircadianSpeech > 1800000 && state.battery > 0 && !state.sleeping && !isLaserGameActive && !isZenMode) {
+                        lastCircadianSpeech = nowTs;
+                        const nightQuotes = [
+                            '🌙 已经深夜了哦，主人记得早点休息～明天又是元气满满的一天！',
+                            '夜深了，屏幕光线好刺眼... 本座已切换小夜灯模式，主人要不要也小憩片刻？',
+                            '检测到时间已过零点！夜猫子程序上线，但肉体凡胎还是建议执行 sleep.exe 🛌'
+                        ];
+                        showBubble(nightQuotes[Math.floor(Math.random() * nightQuotes.length)], 5000);
+                    }
                 } else {
                     widget.classList.remove('is-night-owl');
                 }
             }
 
-            // --- 闲置无聊 (Boredom Autonomy) 监听 ---
+            // --- 闲置无聊 (Boredom Autonomy) 监听与高频节流 ---
             let lastActivityTime = Date.now();
             let isBored = false;
+            let activityThrottleTimer = null;
 
             function recordUserActivity() {
                 const wasBored = isBored;
                 lastActivityTime = Date.now();
                 isBored = false;
-                if (wasBored && state.battery > 0 && !state.sleeping) {
+                if (wasBored && state.battery > 0 && !state.sleeping && !isLaserGameActive && !isZenMode) {
                     // 主人回归问候
                     if (Math.random() > 0.4) {
                         const welcomeQuotes = [
@@ -6315,8 +6336,16 @@
                 }
             }
 
-            window.addEventListener('pointermove', recordUserActivity, { passive: true });
-            window.addEventListener('keydown', recordUserActivity, { passive: true });
+            function throttledRecordActivity() {
+                if (activityThrottleTimer) return;
+                recordUserActivity();
+                activityThrottleTimer = setTimeout(() => {
+                    activityThrottleTimer = null;
+                }, 500);
+            }
+
+            window.addEventListener('pointermove', throttledRecordActivity, { passive: true });
+            window.addEventListener('keydown', throttledRecordActivity, { passive: true });
 
             const BORED_QUOTES = [
                 '（自顾自伸展机械翼）主人好一会儿没戳我了，本座自顾自打两套赛博太极拳...',
@@ -6469,6 +6498,10 @@
 
             function runLaserChaseLoop() {
                 if (!isLaserGameActive) return;
+                if (state.battery <= 0) {
+                    stopLaserGame();
+                    return;
+                }
                 const rect = widget.getBoundingClientRect();
                 const curX = rect.left + rect.width / 2;
                 const curY = rect.top + rect.height / 2;
@@ -6503,7 +6536,10 @@
                 } else if (isArmed && now > catchCooldownUntil) {
                     // 机甲逼近扑击距离 (dist <= 32px)
                     // 判断：玩家是否在最后一瞬快速甩开光标进行“戏耍”
-                    if (pointerSpeed > 320 && (now - lastMissSpeechTime > 1500)) {
+                    // 核心修复：仅当光标在最近 150ms 内有实际移动 且 瞬时速度 > 320px/s 时才判定戏耍！
+                    // 若玩家静止等待机甲扑咬（dt > 150ms），即便上次移速高也不判定为扑空
+                    const recentlyMoved = (now - lastPointerTime) < 150;
+                    if (recentlyMoved && pointerSpeed > 320 && (now - lastMissSpeechTime > 1500)) {
                         // 戏耍成功！机甲扑空！
                         lastMissSpeechTime = now;
                         catchCooldownUntil = now + 900; // 扑空硬直 0.9s
@@ -6608,6 +6644,9 @@
             // --- 小游戏 2：赛博解压电子木鱼 (Cyber Wooden Fish / Karma Tapper) ---
             let isZenMode = false;
             let karmaCount = 0;
+            let lastWoodfishTime = 0;
+            let consecutiveWoodfish = 0;
+            let woodfishCooldownUntil = 0;
             const KARMA_TEXTS = [
                 '功德 +1 ⚡',
                 'Bug -1 🛡',
@@ -6624,6 +6663,7 @@
                 if (isZenMode) {
                     if (isLaserGameActive) stopLaserGame();
                     closeRingMenu();
+                    consecutiveWoodfish = 0;
                     widget.classList.add('is-zen-mode');
                     if (els.droneZenBtn) els.droneZenBtn.style.color = '#ffd700';
                     showBubble('📿【赛博功德木鱼模式已就绪】轻戳机身敲木鱼！功德+1，Bug-1，消解一切线上焦躁！', 5000);
@@ -6636,6 +6676,22 @@
             }
 
             function tapWoodfish(e) {
+                const now = Date.now();
+                if (now < woodfishCooldownUntil) {
+                    const waitSec = Math.ceil((woodfishCooldownUntil - now) / 1000);
+                    showBubble(`📿 木鱼灵性恢复中（冷却 ${waitSec}s）... 心急吃不了热豆腐，静心稍候~`, 1500);
+                    return;
+                }
+                if (now - lastWoodfishTime < 180) return; // 180ms 单次敲击防抖
+                lastWoodfishTime = now;
+                consecutiveWoodfish++;
+
+                if (consecutiveWoodfish >= 25) {
+                    consecutiveWoodfish = 0;
+                    woodfishCooldownUntil = now + 4000;
+                    showBubble('📿 连续敲击 25 次功德大爆发！木鱼散热休整 4 秒，喝口水歇歇吧～', 3500);
+                }
+
                 karmaCount++;
                 playDroneSound('woodfish');
                 const avatar = els.droneAvatarWrap;
@@ -6680,11 +6736,14 @@
 
             function openHealthSentry() {
                 if (!els.droneHealthOverlay) return;
+                if (!els.droneHealthOverlay.hidden) return; // 已经打开时不重复执行
                 if (isLaserGameActive) stopLaserGame();
                 closeRingMenu();
+                clearTimeout(breatheTimer);
+                breathePhaseIdx = 0;
+                breatheCycleCount = 0;
                 els.droneHealthOverlay.hidden = false;
                 els.droneHealthOverlay.setAttribute('aria-hidden', 'false');
-                breatheCycleCount = 0;
                 runBreatheStep();
                 window.addEventListener('keydown', onHealthKeydown);
             }
@@ -6748,8 +6807,24 @@
 
             function applyCoat(idx) {
                 const coat = COATS[idx % COATS.length];
-                document.documentElement.style.setProperty('--drone-color', coat.color);
-                document.documentElement.style.setProperty('--drone-color-glow', coat.glow);
+                if (widget && widget.style) {
+                    if (typeof widget.style.setProperty === 'function') {
+                        widget.style.setProperty('--drone-color', coat.color);
+                        widget.style.setProperty('--drone-color-glow', coat.glow);
+                    } else {
+                        widget.style['--drone-color'] = coat.color;
+                        widget.style['--drone-color-glow'] = coat.glow;
+                    }
+                }
+                if (els.droneHealthOverlay && els.droneHealthOverlay.style) {
+                    if (typeof els.droneHealthOverlay.style.setProperty === 'function') {
+                        els.droneHealthOverlay.style.setProperty('--drone-color', coat.color);
+                        els.droneHealthOverlay.style.setProperty('--drone-color-glow', coat.glow);
+                    } else {
+                        els.droneHealthOverlay.style['--drone-color'] = coat.color;
+                        els.droneHealthOverlay.style['--drone-color-glow'] = coat.glow;
+                    }
+                }
             }
 
             function updateBatteryUI() {
@@ -6767,6 +6842,10 @@
                 if (els.droneBattText) {
                     els.droneBattText.textContent = b === 0 ? 'DEAD' : `${b}%`;
                 }
+                const battBar = widget ? widget.querySelector('.drone-batt-bar') : null;
+                if (battBar) {
+                    battBar.setAttribute('aria-valuenow', String(b));
+                }
 
                 if (b === 0) {
                     els.droneWidget.classList.remove('is-low-battery');
@@ -6782,7 +6861,7 @@
 
             function updateUI() {
                 applyCoat(state.coatIdx);
-                applyChassis(state.chassis, false);
+                applyChassis(state.chassis, false, false);
                 updateArmorLevelUI();
                 updateNameDisplay();
                 updateAffinityUI();
@@ -6865,8 +6944,18 @@
                 });
             }
 
-            // --- 电量自然消耗与低电量发牢骚机制 ---
+            // --- 电量自然消耗、好感度微衰减与牢骚机制 ---
             let lastWhineTime = 0;
+            let lastAffinityDecayTime = Date.now();
+            let stateSaveTimer = null;
+
+            function deferredSaveState() {
+                if (stateSaveTimer) return;
+                stateSaveTimer = setTimeout(() => {
+                    saveState();
+                    stateSaveTimer = null;
+                }, 25000); // 25秒内聚合一次写入，避免无谓的高频磁盘 I/O
+            }
 
             function checkBatteryDrain() {
                 if (document.hidden) return;
@@ -6875,12 +6964,26 @@
                 // 待机休眠时电量流失降低 80%
                 const drain = state.sleeping ? 0.08 : 0.25;
                 state.battery = Math.max(0, state.battery - drain);
-                saveState();
+                deferredSaveState();
                 updateBatteryUI();
 
+                // 好感度自然微流失（每 1 小时未休眠且有电状态下流失 1 点，保底 10 点，维持养成张力）
                 const now = Date.now();
+                if (!state.sleeping && state.battery > 0) {
+                    if ((now - lastAffinityDecayTime) >= 3600000 && (state.affinity || 50) > 10) {
+                        lastAffinityDecayTime = now;
+                        state.affinity = Math.max(10, (state.affinity || 50) - 1);
+                        saveState();
+                        updateAffinityUI();
+                    }
+                }
+
                 if (state.battery === 0) {
                     // 彻底电量归零断电宕机
+                    if (isLaserGameActive) stopLaserGame();
+                    if (isZenMode) toggleZenMode(false);
+                    closeRingMenu();
+                    saveState(); // 关键断电状态立即持久化
                     playDroneSound('dead');
                     showBubble('💀 [CRITICAL 0%] 动力核心彻底断电... 浮游机已坠落断气。请【双击机身】实施除颤电击抢救！⚡', 6000);
                 } else if (state.battery <= 20 && now - lastWhineTime > 40000 && !state.sleeping) {
@@ -6893,10 +6996,12 @@
                 }
             }
 
-            setInterval(checkBatteryDrain, 8000);
-            setInterval(checkBoredom, 10000);
-            setInterval(checkCircadian, 60000);
-            setInterval(checkMemoSync, 12000);
+            const droneTimers = [
+                setInterval(checkBatteryDrain, 8000),
+                setInterval(checkBoredom, 10000),
+                setInterval(checkCircadian, 60000),
+                setInterval(checkMemoSync, 12000)
+            ];
             checkMemoSync();
 
             // --- 绝地复活机制：对断电机体实施高压除颤抢救 ---
@@ -6944,6 +7049,8 @@
                 els.droneMsg.textContent = '';
                 els.droneBubble.classList.add('is-visible');
 
+                const srAnnounce = byId('drone-sr-announce');
+
                 let i = 0;
                 typeTimer = setInterval(() => {
                     if (i < text.length) {
@@ -6951,6 +7058,8 @@
                         i++;
                     } else {
                         clearInterval(typeTimer);
+                        // 打字完毕后向屏幕阅读器一次性播报完整文本，避免逐字打断
+                        if (srAnnounce) srAnnounce.textContent = text;
                     }
                 }, 20);
 
@@ -6965,6 +7074,7 @@
                 if (els.droneBubble) {
                     els.droneBubble.classList.remove('is-visible');
                 }
+                clearTimeout(bubbleHideTimer);
                 clearInterval(typeTimer);
             }
 
@@ -6997,7 +7107,7 @@
             function setWidgetPos(x, y, animate = false) {
                 const clamped = clampPosition(x, y);
                 if (animate) {
-                    widget.style.transition = 'transform 0.3s cubic-bezier(0.25, 1, 0.5, 1)';
+                    widget.style.transition = 'left 0.3s cubic-bezier(0.25, 1, 0.5, 1), top 0.3s cubic-bezier(0.25, 1, 0.5, 1)';
                 } else {
                     widget.style.transition = 'none';
                 }
@@ -7046,6 +7156,7 @@
                 if (e.target.closest('#drone-bubble') || e.target.closest('.drone-ring-btn') || e.target.closest('#drone-focus-badge') || e.target.closest('.drone-tool-btn')) {
                     return;
                 }
+                clearTimeout(resetSnapTimer); // 按下时取消未完成的归位锚点回调
                 isPointerDown = true;
                 isDragging = false;
                 dragStartX = e.clientX;
@@ -7071,6 +7182,7 @@
                 if (!isDragging && dist >= 6) {
                     isDragging = true;
                     widget.classList.add('is-dragging');
+                    try { widget.setPointerCapture(e.pointerId); } catch (err) {}
                     closeRingMenu();
                 }
 
@@ -7486,17 +7598,17 @@
                     return;
                 }
 
-                // 3. 联动战术轮盘：展开 / 收起
+                // 3. 若处于赛博木鱼模式，点击直接敲木鱼积攒功德，不打扰战术轮盘！
+                if (isZenMode) {
+                    tapWoodfish(e);
+                    return;
+                }
+
+                // 4. 联动战术轮盘：展开 / 收起
                 if (isRingOpen) {
                     closeRingMenu();
                 } else {
                     openRingMenu();
-                }
-
-                // 4. 若处于赛博木鱼模式，点击直接敲木鱼积攒功德！
-                if (isZenMode) {
-                    tapWoodfish(e);
-                    return;
                 }
 
                 // 5. 正常左键点击必出机甲幽默吐槽/陪伴互动对话！
@@ -7539,6 +7651,23 @@
             els.droneCore.addEventListener('click', unifiedDroneClick);
             widget.addEventListener('dblclick', unifiedDroneDblClick);
             els.droneCore.addEventListener('dblclick', unifiedDroneDblClick);
+
+            // 键盘回车/空格激活伴侣核心与轮盘
+            if (els.droneCore) {
+                els.droneCore.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleDroneDirectClick(e);
+                    }
+                });
+            }
+
+            // 全局 Esc 键快速收起战术轮盘
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && isRingOpen) {
+                    closeRingMenu();
+                }
+            });
 
             // 右键机体快捷呼出轮盘
             widget.addEventListener('contextmenu', (e) => {
@@ -7638,10 +7767,13 @@
                 });
             }
 
+            let resetSnapTimer = null;
+
             // 归位至右下角战备驻点
             function resetPosition() {
                 closeRingMenu();
                 if (isLaserGameActive) stopLaserGame();
+                clearTimeout(resetSnapTimer);
                 LS.remove(POS_KEY);
 
                 // 计算右下角目标绝对坐标，执行平滑折跃返航飞行动画
@@ -7658,7 +7790,9 @@
                 playDroneSound('wake');
                 showBubble('🚀 [POS_RESET] 收到归位指令！折跃返航右下角战备驻点完成～', 3500);
 
-                setTimeout(() => {
+                resetSnapTimer = setTimeout(() => {
+                    // 若用户已经在 480ms 内重新按住或拖拽机体，放弃切换为默认锚点，避免瞬移打断
+                    if (isDragging || isPointerDown) return;
                     widget.style.transition = 'none';
                     widget.style.left = 'auto';
                     widget.style.top = 'auto';
