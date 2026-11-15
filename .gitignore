@@ -20,3 +20,6 @@ test/
 
 # 用户私有外设配置（不上传 GitHub，保护硬件隐私）
 user-devices.js
+
+# AI 工作区数据（本地记忆与快照，不进入公开仓库）
+.workbuddy/

@@ -24,7 +24,11 @@
   - 激光光子粒子尾迹（Laser Spark Trail，移动时划过微型等离子光斑火花流光）
   - HUD 战术拐角标、背景网格与顶部光晕、GPU 合成层优化、SVG 噪点纹理、卡片错峰进场、卡片悬停光晕、自定义滚动条与文本选择配色
 - **无障碍与细节**：ARIA 1.2 combobox 语义的搜索历史下拉、结果数专用播报区、键盘可见焦点环、`prefers-reduced-motion` 降级、图标 alt 文本、无 JS 时提示
-- **移动端适配**：窄屏下侧栏变为抽屉式，汉堡按钮 + 遮罩打开/关闭
+- **移动端适配**：窄屏下侧栏变为抽屉式，汉堡按钮 + 遮罩打开/关闭（遮罩由 JS 同步切换类名，确保可点可关）
+- **数据通路（V3.0.14）**：侧栏版本条右侧的 `⤓ 导出` / `⤒ 导入`
+  - 导出三种形态：`links.yaml` 全文、当前入口的 `config` / `fallbackConfig` 代码片段、JSON 完整备份；支持复制与下载
+  - 导入浏览器书签 HTML（Chrome / Edge / Firefox 的 Netscape 格式）或本项目 JSON 备份；按文件夹名模糊映射到现有分类，按 URL 去重，非法协议（如 `javascript:`）直接丢弃
+  - 导入结果只存在于内存，需导出后写回 `links.yaml` 与两个入口；这样不会产生第四个数据源
 
 ## 目录结构
 
@@ -54,10 +58,11 @@ NavigationProfile/
 
 | 文件 | 说明 |
 |------|------|
-| `index.html` | **CYBER-DECK V3.0.13**，GitHub Pages 默认首页，链接数据内联，可直接 `file://` 打开 |
-| `index_v3.html` | **CYBER-DECK V3.0.13 · YAML**，运行时加载 `links.yaml`，失败时回退内置 `fallbackConfig` |
+| `index.html` | **CYBER-DECK V3.0.14**，GitHub Pages 默认首页，链接数据内联，可直接 `file://` 打开 |
+| `index_v3.html` | **CYBER-DECK V3.0.14 · YAML**，运行时加载 `links.yaml`，失败时回退内置 `fallbackConfig` |
 | `links.yaml` | v3 的链接数据源，与 index 中的链接配置保持同步 |
 | `js-yaml.min.js` | v3 使用的 js-yaml 4.1.0 解析库 |
+| `user-devices.js` | 可选的本机私有 WebHID 外设配置，已被 `.gitignore` 排除；部署到 Pages 时该请求 404 属预期，页面会回落到内置通用驱动 |
 | `archive/` | 历史版本归档，不参与当前部署入口 |
 
 ## 使用方式

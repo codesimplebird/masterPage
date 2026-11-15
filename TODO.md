@@ -24,7 +24,28 @@
 - 分类数据更多可视化（分类图标 hover 动效微调）
 - 链接数量更多时考虑分页或折叠分类
 
-## 最新一次优化要点（V3.0.13）
+## 最新一次优化要点（V3.0.14）
+
+- 数据通路与缺陷根治（Data Port & Defect Fixes）：
+  - 新增数据通路，入口在侧栏版本条右侧的 `⤓ 导出` / `⤒ 导入`，不新增面板、不占用纵向空间：
+    1. 导出三种形态：`links.yaml` 全文、当前入口的 `const config` / `const fallbackConfig` 片段、JSON 完整备份，均支持复制与下载；
+    2. 导入浏览器书签 HTML（Chrome / Edge / Firefox 的 Netscape 格式）与本项目 JSON 备份，按文件夹名模糊映射到现有分类、按 URL 去重、拒绝 `javascript:` 等非 http(s) 协议；
+    3. 导入只合并进内存中的 `config` 并立即重渲染，仍需导出后写回三处数据文件，因此不引入第四个数据源。
+  - 修复 6 处已确认缺陷：
+    1. 浅色主题刷新即丢：写入改用新增的 `LS.setRaw`，`<head>` 防闪脚本先做 JSON 解析以兼容历史带引号脏值；
+    2. 移动端抽屉遮罩不显示：原 `.sidebar.open~.sidebar-backdrop` 与 DOM 顺序相反永不命中，改为 `toggleSidebar` 显式切换 `.is-open`；
+    3. 非法 URL 出空白图标：`buildIcon` 的 `useFallback` 在 img 尚未入 DOM 时提前 return，改为按父节点判断后再插入；
+    4. 搜索过滤后 Enter 打开错误卡片：`applySearch` 重置 `focusIdx` 并清除 `.focused`；
+    5. 破壁印章遮挡终端按钮：`.breach-stamp` 补 `pointer-events: none`；
+    6. `user-devices.js` 未接线：两个入口补 `<script src="user-devices.js">`，线上 404 属预期并回落到内置通用驱动。
+  - 校验：两侧内联脚本 `node --check` 通过；无头 Chrome 实测 20 项断言全绿（渲染、YAML 真实加载、三种导出格式、书签导入去重、主题刷新保持、移动端遮罩、印章指针）。
+
+- 已知限制：
+  - 导入结果不落盘，刷新后回到初始数据（刻意如此，避免出现第四数据源）；
+  - `user-devices.js` 被 `.gitignore` 排除，GitHub Pages 上会产生一条 404 网络日志；
+  - 导入只映射到现有 5 个分类，不会根据书签文件夹自动创建新分类。
+
+## 历史优化要点（V3.0.13）
 
 - 赛博桌面伴侣核心稳定性根治、性能提速、数值平衡与无障碍全面升级（Core Stability, Performance, Game Balance & A11y）：
   - 核心交互与状态时序缺陷根治（7 项 P0 级 Bug 修复）：
