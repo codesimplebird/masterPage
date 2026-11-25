@@ -58,8 +58,8 @@ NavigationProfile/
 
 | 文件 | 说明 |
 |------|------|
-| `index.html` | **CYBER-DECK V3.0.14**，GitHub Pages 默认首页，链接数据内联，可直接 `file://` 打开 |
-| `index_v3.html` | **CYBER-DECK V3.0.14 · YAML**，运行时加载 `links.yaml`，失败时回退内置 `fallbackConfig` |
+| `index.html` | **CYBER-DECK V3.0.15**，GitHub Pages 默认首页，链接数据内联，可直接 `file://` 打开 |
+| `index_v3.html` | **CYBER-DECK V3.0.15 · YAML**，运行时加载 `links.yaml`，失败时回退内置 `fallbackConfig` |
 | `links.yaml` | v3 的链接数据源，与 index 中的链接配置保持同步 |
 | `js-yaml.min.js` | v3 使用的 js-yaml 4.1.0 解析库 |
 | `user-devices.js` | 可选的本机私有 WebHID 外设配置，已被 `.gitignore` 排除；部署到 Pages 时该请求 404 属预期，页面会回落到内置通用驱动 |

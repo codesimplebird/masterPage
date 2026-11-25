@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CYBER-DECK V3.0.14 · YAML</title>
+    <title>CYBER-DECK V3.0.15 · YAML</title>
     <meta name="description"
           content="A cyberpunk-style HTML navigation page - your personal cyber deck for quick access to favorite websites.">
     <meta name="theme-color" content="#050508" media="(prefers-color-scheme: dark)">
@@ -29,6 +29,7 @@
                     if (c.crosshair === false) document.documentElement.setAttribute('data-fx-crosshair', 'false');
                     if (c.pulse === false) document.documentElement.setAttribute('data-fx-pulse', 'false');
                     if (c.trail === false) document.documentElement.setAttribute('data-fx-trail', 'false');
+                    if (c.scanlines === true) document.documentElement.setAttribute('data-fx-scanlines', 'true');
                 }
             } catch (e) { /* localStorage 不可用时静默降级 */ }
         })();
@@ -60,6 +61,7 @@
     <style>
         /* --- 全局变量适配 --- */
         :root {
+            color-scheme: dark;
             --neon: #00f2ff;
             --neon-alt: #9d50ff;
             --bg: #050508;
@@ -76,6 +78,7 @@
 
         /* light 主题抬高对比度，满足 WCAG AA */
         [data-theme="light"] {
+            color-scheme: light;
             --neon: #0055ff;
             --neon-alt: #6200ea;
             --bg: #eef1f6;
@@ -183,21 +186,35 @@
             opacity: 0.45;
         }
 
-        /* CRT 扫描线（可选）：默认关闭，启用时取消注释并保持低透明度
+        /* CRT 扫描线（可选）：默认关闭，由 SYS_CONFIG 开关控制 */
         .scanlines {
+            display: none;
             position: fixed;
             inset: 0;
-            z-index: 1;
+            z-index: 9000;
             pointer-events: none;
-            opacity: 0.03;
+            opacity: 0.045;
             background: repeating-linear-gradient(
                 to bottom,
                 transparent 0,
                 transparent 2px,
-                rgba(255, 255, 255, 0.6) 3px
+                rgba(255, 255, 255, 0.55) 3px
             );
         }
-        */
+
+        [data-fx-scanlines="true"] .scanlines {
+            display: block;
+        }
+
+        [data-theme="light"] .scanlines {
+            opacity: 0.025;
+            background: repeating-linear-gradient(
+                to bottom,
+                transparent 0,
+                transparent 2px,
+                rgba(0, 0, 0, 0.45) 3px
+            );
+        }
 
         /* --- 侧边栏 --- */
         .sidebar {
@@ -567,20 +584,21 @@
             flex: 1;
         }
 
-        /* --- 右侧看板 (列式清单) --- */
+        /* --- 右侧看板 (一屏自适应网格) --- */
         .main-content {
             flex: 1;
             display: flex;
             flex-direction: column;
-            padding: 30px 40px;
-            overflow-x: auto;
+            padding: 28px 36px;
+            overflow-y: auto;
+            overflow-x: hidden;
             min-width: 0;
         }
 
         .search-container {
             width: 100%;
-            max-width: 800px;
-            margin-bottom: 30px;
+            max-width: 860px;
+            margin-bottom: 18px;
         }
 
         .search-bar {
@@ -1123,17 +1141,25 @@
         }
 
         #render-area {
-            display: flex;
-            gap: 35px;
-            height: 100%;
-            align-items: flex-start;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(calc(265px * var(--card-scale)), 1fr));
+            gap: 24px 28px;
+            align-items: start;
+            padding-bottom: 24px;
         }
 
         .cat-column {
-            min-width: calc(320px * var(--card-scale));
+            min-width: 0;
             display: flex;
             flex-direction: column;
             animation: slideIn 0.6s ease-out both;
+            transition: opacity 0.35s ease, filter 0.35s ease;
+        }
+
+        body.is-focus-mode .cat-column[data-cat="media"],
+        body.is-focus-mode .cat-column[data-cat="social"] {
+            opacity: 0.32;
+            filter: saturate(0.35);
         }
 
         @keyframes slideIn {
@@ -1538,8 +1564,8 @@
             }
 
             #render-area {
-                flex-direction: column;
-                gap: 30px;
+                grid-template-columns: 1fr;
+                gap: 24px;
             }
 
             .cat-column {
@@ -1787,6 +1813,356 @@
 
         .fx-chip:hover {
             border-color: var(--neon);
+        }
+
+        /* 侧栏折叠设置面板 (SYS_CONFIG) */
+        .sys-config-panel {
+            padding: 12px 16px;
+        }
+
+        .sys-config-summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 1.5px;
+            color: var(--neon);
+            user-select: none;
+        }
+
+        .sys-config-summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .sys-config-summary::after {
+            content: '▸';
+            font-size: 0.8rem;
+            transition: transform 0.2s ease;
+        }
+
+        .sys-config-panel[open] .sys-config-summary::after {
+            transform: rotate(90deg);
+        }
+
+        .sys-config-meta {
+            font-size: 0.65rem;
+            color: var(--text-sub);
+            letter-spacing: 0.8px;
+            margin-left: auto;
+            margin-right: 8px;
+        }
+
+        .sys-config-body {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(128, 128, 128, 0.14);
+        }
+
+        .sys-config-body .scale-panel,
+        .sys-config-body .fx-panel {
+            padding: 0;
+            border: none;
+            background: transparent;
+        }
+
+        /* 天气固定城市小按钮 */
+        .weather-city-btn {
+            background: transparent;
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            color: var(--text-sub);
+            border-radius: 4px;
+            font-size: 0.68rem;
+            padding: 0 5px;
+            margin-left: 6px;
+            cursor: pointer;
+            line-height: 1.4;
+            transition: color 0.2s, border-color 0.2s;
+        }
+
+        .weather-city-btn:hover {
+            color: var(--neon);
+            border-color: var(--neon);
+        }
+
+        /* 备忘录完成态与复制按钮 */
+        .memo .txt {
+            cursor: pointer;
+            flex: 1;
+            transition: opacity 0.2s, color 0.2s;
+        }
+
+        .memo.is-done .txt {
+            text-decoration: line-through;
+            opacity: 0.45;
+        }
+
+        .memo .copy-btn {
+            border: none;
+            background: none;
+            color: var(--text-sub);
+            font-size: 0.78rem;
+            padding: 0 4px;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s, color 0.2s;
+            flex-shrink: 0;
+        }
+
+        .memo:hover .copy-btn,
+        .memo:focus-within .copy-btn {
+            opacity: 0.75;
+        }
+
+        .memo .copy-btn:hover {
+            opacity: 1;
+            color: var(--neon);
+        }
+
+        /* 可点击搜索引擎切换胶囊 */
+        .hint-engine {
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s, background 0.2s;
+        }
+
+        .hint-engine:hover {
+            border-color: var(--neon);
+            color: var(--text-main);
+        }
+
+        .hint-engine.is-active {
+            border-color: var(--neon);
+            background: color-mix(in srgb, var(--neon) 16%, transparent);
+            color: var(--neon);
+        }
+
+        /* 分类筛选胶囊栏 */
+        .cat-filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+        .cat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(128, 128, 128, 0.22);
+            background: rgba(128, 128, 128, 0.06);
+            color: var(--text-sub);
+            font-family: 'JetBrains Mono', 'Noto Sans SC', sans-serif;
+            font-size: 0.74rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cat-pill:hover {
+            border-color: var(--neon);
+            color: var(--text-main);
+        }
+
+        .cat-pill.is-active {
+            border-color: var(--neon);
+            background: color-mix(in srgb, var(--neon) 15%, transparent);
+            color: var(--neon);
+            box-shadow: 0 0 12px color-mix(in srgb, var(--neon) 22%, transparent);
+        }
+
+        .cat-pill .pill-count {
+            opacity: 0.65;
+            font-size: 0.68rem;
+        }
+
+        .cat-add-btn {
+            margin-left: auto;
+            border-color: color-mix(in srgb, var(--neon-alt) 50%, transparent);
+            color: var(--neon-alt);
+        }
+
+        .cat-add-btn:hover {
+            border-color: var(--neon-alt);
+            background: color-mix(in srgb, var(--neon-alt) 14%, transparent);
+            color: var(--text-main);
+        }
+
+        /* 卡片编辑按钮 */
+        .card-edit-btn {
+            position: relative;
+            z-index: 2;
+            border: 1px solid rgba(128, 128, 128, 0.22);
+            background: var(--panel);
+            color: var(--text-sub);
+            border-radius: 6px;
+            width: 24px;
+            height: 24px;
+            display: grid;
+            place-items: center;
+            font-size: 0.72rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s, color 0.2s, border-color 0.2s;
+            flex-shrink: 0;
+        }
+
+        .link-card:hover .card-edit-btn,
+        .link-card:focus-within .card-edit-btn {
+            opacity: 0.85;
+        }
+
+        .card-edit-btn:hover {
+            opacity: 1;
+            color: var(--neon);
+            border-color: var(--neon);
+        }
+
+        .card-pin-btn {
+            position: relative;
+            z-index: 2;
+            border: 1px solid rgba(128, 128, 128, 0.22);
+            background: var(--panel);
+            color: var(--text-sub);
+            border-radius: 6px;
+            width: 24px;
+            height: 24px;
+            display: grid;
+            place-items: center;
+            font-size: 0.72rem;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s, color 0.2s, border-color 0.2s;
+            flex-shrink: 0;
+        }
+
+        .link-card:hover .card-pin-btn,
+        .link-card:focus-within .card-pin-btn,
+        .card-pin-btn.is-pinned {
+            opacity: 0.9;
+        }
+
+        .card-pin-btn.is-pinned {
+            color: #ffd166;
+            border-color: rgba(255, 209, 102, 0.55);
+        }
+
+        .card-pin-btn:hover {
+            opacity: 1;
+            color: #ffd166;
+            border-color: #ffd166;
+        }
+
+        /* 导出按钮未同步提示小圆点 */
+        #data-export-btn {
+            position: relative;
+        }
+
+        #data-export-btn.has-unsynced::after {
+            content: '';
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ffd166;
+            box-shadow: 0 0 6px #ffd166;
+        }
+
+        /* 链接编辑器图标实时预览 */
+        .link-icon-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .link-icon-preview {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: rgba(128, 128, 128, 0.08);
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .link-icon-preview img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+        }
+
+        .link-icon-preview .icon-fallback {
+            width: 100%;
+            height: 100%;
+            font-size: 0.85rem;
+            border-radius: 0;
+        }
+
+        /* 轻量链接编辑器表单 */
+        .link-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .link-field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-family: 'JetBrains Mono', 'Noto Sans SC', sans-serif;
+            font-size: 0.74rem;
+            color: var(--text-sub);
+        }
+
+        .link-input {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: rgba(128, 128, 128, 0.08);
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.84rem;
+            outline: none;
+        }
+
+        .link-input:focus {
+            border-color: var(--neon);
+            box-shadow: 0 0 10px color-mix(in srgb, var(--neon) 22%, transparent);
+        }
+
+        .link-input option {
+            background: #10121e;
+            color: #ffffff;
+        }
+
+        [data-theme="light"] .link-input option {
+            background: #ffffff;
+            color: #14161f;
+        }
+
+        .data-act.is-danger {
+            border-color: rgba(255, 75, 110, 0.55);
+            color: #ff6b8a;
+            margin-right: auto;
+        }
+
+        .data-act.is-danger:hover {
+            background: rgba(255, 75, 110, 0.15);
+            border-color: #ff6b8a;
         }
 
         /* 动效开关全局静默规则 */
@@ -3585,6 +3961,7 @@
 <body>
     <div class="bg-grid" aria-hidden="true"></div>
     <div class="noise-layer" aria-hidden="true"></div>
+    <div class="scanlines" aria-hidden="true"></div>
     <div class="ambient-glow" id="ambient-glow" aria-hidden="true"></div>
     <div class="click-pulse" id="click-pulse" aria-hidden="true"></div>
     <div class="hud-crosshair" id="hud-crosshair" aria-hidden="true">
@@ -3607,7 +3984,7 @@
     <aside class="sidebar" id="sidebar" aria-label="系统状态面板">
         <!-- 版本号定在这里：SECURE_TIME 之上，小改动时只递增最后一位 -->
         <div class="side-panel version-strip">
-            <span class="version-badge">V3.0.14</span>
+            <span class="version-badge">V3.0.15</span>
             <div class="data-mini" id="data-panel">
                 <button type="button" class="sidebar-hack-btn" id="data-export-btn" aria-label="导出链接数据" title="导出 links.yaml / config 片段 / JSON 备份">⤓ 导出</button>
                 <button type="button" class="sidebar-hack-btn" id="data-import-btn" aria-label="导入书签或备份" title="导入浏览器书签 HTML 或 JSON 备份">⤒ 导入</button>
@@ -3622,7 +3999,10 @@
         </div>
 
         <div class="side-panel weather-panel" id="weather-panel" title="点击立即刷新天气" role="button" tabindex="0" aria-label="天气监视器，点击可手动刷新">
-            <div class="stat-label"><span>WEATHER ↻</span><span id="weather-desc">LOADING</span></div>
+            <div class="stat-label">
+                <span>WEATHER ↻<button type="button" class="weather-city-btn" id="weather-city-btn" title="设置固定城市（留空自动定位）" aria-label="设置天气城市">⌖</button></span>
+                <span id="weather-desc">LOADING</span>
+            </div>
             <div style="font-size: 2rem; font-weight: bold; color: var(--neon); margin: 5px 0;" id="temp-val">--°C</div>
 
             <div class="stat-label"><span id="batt-label">POWER</span><span id="batt-val">--</span></div>
@@ -3648,37 +4028,48 @@
             </div>
         </div>
 
-        <div class="side-panel scale-panel" id="scale-panel">
-            <div class="stat-label">
-                <span>CARD_SCALE</span>
-                <span id="scale-val" title="双击重置为 100%" role="button" tabindex="0" style="cursor: pointer;">100%</span>
-            </div>
-            <input type="range" id="card-scale-slider" class="cyber-slider" min="0.75" max="1.35" step="0.05" value="1" aria-label="调节卡片与框体缩放比例">
-        </div>
+        <details class="side-panel sys-config-panel" id="sys-config-panel">
+            <summary class="sys-config-summary">
+                <span>SYS_CONFIG</span>
+                <span class="sys-config-meta">SCALE · FX · HACK</span>
+            </summary>
+            <div class="sys-config-body">
+                <div class="scale-panel" id="scale-panel">
+                    <div class="stat-label">
+                        <span>CARD_SCALE</span>
+                        <span id="scale-val" title="双击重置为 100%" role="button" tabindex="0" style="cursor: pointer;">100%</span>
+                    </div>
+                    <input type="range" id="card-scale-slider" class="cyber-slider" min="0.75" max="1.35" step="0.05" value="1" aria-label="调节卡片与框体缩放比例">
+                </div>
 
-        <div class="side-panel fx-panel" id="fx-panel">
-            <div class="stat-label">
-                <span>MOUSE_FX</span>
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <button type="button" class="sidebar-hack-btn" id="sidebar-hack-btn" aria-label="启动黑客矩阵终端" title="启动代码雨与黑客终端 (快捷键 ~ 或 `)">⚡ HACK</button>
-                    <button type="button" class="fx-master-badge" id="fx-master-btn" aria-label="鼠标动效总开关" title="切换鼠标动效总开关">ON</button>
+                <div class="fx-panel" id="fx-panel">
+                    <div class="stat-label">
+                        <span>MOUSE_FX</span>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <button type="button" class="sidebar-hack-btn" id="sidebar-hack-btn" aria-label="启动黑客矩阵终端" title="启动代码雨与黑客终端 (快捷键 ~ 或 `)">⚡ HACK</button>
+                            <button type="button" class="fx-master-badge" id="fx-master-btn" aria-label="鼠标动效总开关" title="切换鼠标动效总开关">ON</button>
+                        </div>
+                    </div>
+                    <div class="fx-grid">
+                        <button type="button" class="fx-chip is-active" id="fx-glow-chip" data-fx="glow" aria-pressed="true" title="随动环境漫反射柔光">
+                            <span class="chip-dot"></span><span>环境微光</span>
+                        </button>
+                        <button type="button" class="fx-chip is-active" id="fx-crosshair-chip" data-fx="crosshair" aria-pressed="true" title="科幻准星与目标锁定圈">
+                            <span class="chip-dot"></span><span>战术准星</span>
+                        </button>
+                        <button type="button" class="fx-chip is-active" id="fx-pulse-chip" data-fx="pulse" aria-pressed="true" title="点击电磁冲击波（品牌色）">
+                            <span class="chip-dot"></span><span>点击脉冲</span>
+                        </button>
+                        <button type="button" class="fx-chip is-active" id="fx-trail-chip" data-fx="trail" aria-pressed="true" title="移动等离子光子火花流光">
+                            <span class="chip-dot"></span><span>粒子尾迹</span>
+                        </button>
+                        <button type="button" class="fx-chip" id="fx-scanlines-chip" data-fx="scanlines" aria-pressed="false" title="复古 CRT 屏幕扫描线纹理">
+                            <span class="chip-dot"></span><span>CRT 扫描线</span>
+                        </button>
+                    </div>
                 </div>
             </div>
-            <div class="fx-grid">
-                <button type="button" class="fx-chip is-active" id="fx-glow-chip" data-fx="glow" aria-pressed="true" title="随动环境漫反射柔光">
-                    <span class="chip-dot"></span><span>环境微光</span>
-                </button>
-                <button type="button" class="fx-chip is-active" id="fx-crosshair-chip" data-fx="crosshair" aria-pressed="true" title="科幻准星与目标锁定圈">
-                    <span class="chip-dot"></span><span>战术准星</span>
-                </button>
-                <button type="button" class="fx-chip is-active" id="fx-pulse-chip" data-fx="pulse" aria-pressed="true" title="点击电磁冲击波（品牌色）">
-                    <span class="chip-dot"></span><span>点击脉冲</span>
-                </button>
-                <button type="button" class="fx-chip is-active" id="fx-trail-chip" data-fx="trail" aria-pressed="true" title="移动等离子光子火花流光">
-                    <span class="chip-dot"></span><span>粒子尾迹</span>
-                </button>
-            </div>
-        </div>
+        </details>
 
         <div class="side-panel" style="flex: 1; display: flex; flex-direction: column; min-height: 0;">
             <div class="stat-label" style="color: var(--neon-alt);">[ MEMO_PAD ]</div>
@@ -3696,10 +4087,12 @@
                 <span class="hint-tag"><kbd>/</kbd> 聚焦</span>
                 <span class="hint-tag"><kbd>Esc</kbd> 清空</span>
                 <span class="hint-tag"><kbd>↑↓</kbd> 导航</span>
-                <span class="hint-tag"><kbd>g</kbd> 谷歌</span>
-                <span class="hint-tag"><kbd>d</kbd> DeepSeek</span>
-                <span class="hint-tag"><kbd>gh</kbd> GitHub</span>
-                <span class="hint-tag"><kbd>bd</kbd> 百度</span>
+                <span class="hint-tag"><kbd>Ctrl+↵</kbd> 直达卡片</span>
+                <button type="button" class="hint-tag hint-engine is-active" data-engine="bing" aria-pressed="true" title="设为默认引擎：Bing">Bing</button>
+                <button type="button" class="hint-tag hint-engine" data-engine="g" aria-pressed="false" title="设为默认引擎：Google (或输入 g 关键词)"><kbd>g</kbd> 谷歌</button>
+                <button type="button" class="hint-tag hint-engine" data-engine="d" aria-pressed="false" title="设为默认引擎：DeepSeek (或输入 d 关键词)"><kbd>d</kbd> DeepSeek</button>
+                <button type="button" class="hint-tag hint-engine" data-engine="gh" aria-pressed="false" title="设为默认引擎：GitHub (或输入 gh 关键词)"><kbd>gh</kbd> GitHub</button>
+                <button type="button" class="hint-tag hint-engine" data-engine="bd" aria-pressed="false" title="设为默认引擎：百度 (或输入 bd 关键词)"><kbd>bd</kbd> 百度</button>
             </div>
             <div class="search-row">
                 <form class="search-wrap" id="search-form" role="search" aria-label="全局搜索">
@@ -3749,6 +4142,8 @@
 
         <!-- 结果数专用播报区：live 区域必须足够小，否则每次搜索都会重读整个链接看板 -->
         <p class="sr-only" id="search-status" role="status" aria-live="polite"></p>
+
+        <div class="cat-filter-bar" id="cat-filter-bar" role="toolbar" aria-label="分类筛选"></div>
 
         <div id="render-area"></div>
     </main>
@@ -4015,6 +4410,44 @@
         </div>
     </div>
 
+    <!-- 轻量链接编辑器：页面内新增 / 编辑 / 删除（内存生效，可一键跳导出同步） -->
+    <div class="data-overlay" id="link-editor-modal" role="dialog" aria-modal="true" aria-labelledby="link-editor-title" hidden>
+        <div class="data-card">
+            <div class="data-head">
+                <h2 id="link-editor-title">LINK_EDITOR // 新增链接</h2>
+                <button type="button" class="data-close" id="link-ed-close" aria-label="关闭链接编辑器">✕</button>
+            </div>
+            <form class="link-form" id="link-editor-form">
+                <label class="link-field">
+                    <span>站点名称 *</span>
+                    <input type="text" class="link-input" id="link-ed-name" required placeholder="例如：Bilibili">
+                </label>
+                <label class="link-field">
+                    <span>目标 URL (http/https) *</span>
+                    <input type="url" class="link-input" id="link-ed-url" required placeholder="https://example.com">
+                </label>
+                <label class="link-field">
+                    <span>所属分类</span>
+                    <select class="link-input" id="link-ed-cat"></select>
+                </label>
+                <label class="link-field">
+                    <span>图标 URL（可留空自动获取）</span>
+                    <div class="link-icon-row">
+                        <div class="link-icon-preview" id="link-ed-preview" aria-hidden="true"></div>
+                        <input type="url" class="link-input" id="link-ed-icon" placeholder="https://example.com/favicon.ico">
+                    </div>
+                </label>
+                <p class="data-hint" id="link-ed-hint">修改会自动暂存至本机浏览器（刷新不丢）；如需同步到 GitHub，请点「保存并导出…」。</p>
+                <div class="data-actions">
+                    <button type="button" class="data-act is-danger" id="link-ed-delete" hidden>删除</button>
+                    <button type="button" class="data-act" id="link-ed-cancel">取消</button>
+                    <button type="submit" class="data-act" id="link-ed-save">保存 (本机)</button>
+                    <button type="button" class="data-act is-primary" id="link-ed-save-export">保存并导出…</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <noscript>
         <div
              style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--text-main);font-family:sans-serif;text-align:center;padding:20px;">
@@ -4200,7 +4633,23 @@
             dataCopyBtn: byId('data-copy'),
             dataDownloadBtn: byId('data-download'),
             dataPickBtn: byId('data-pick'),
-            dataFile: byId('data-file')
+            dataFile: byId('data-file'),
+            catFilterBar: byId('cat-filter-bar'),
+            weatherCityBtn: byId('weather-city-btn'),
+            linkEditorModal: byId('link-editor-modal'),
+            linkEditorForm: byId('link-editor-form'),
+            linkEditorTitle: byId('link-editor-title'),
+            linkEdName: byId('link-ed-name'),
+            linkEdUrl: byId('link-ed-url'),
+            linkEdCat: byId('link-ed-cat'),
+            linkEdIcon: byId('link-ed-icon'),
+            linkEdPreview: byId('link-ed-preview'),
+            linkEdSave: byId('link-ed-save'),
+            linkEdSaveExport: byId('link-ed-save-export'),
+            linkEdDelete: byId('link-ed-delete'),
+            linkEdClose: byId('link-ed-close'),
+            linkEdCancel: byId('link-ed-cancel'),
+            linkEdHint: byId('link-ed-hint')
         };
 
         // --- 工具函数 ---
@@ -4324,6 +4773,7 @@
                 const response = await fetchWithTimeout('links.yaml', { cache: 'no-store' }, 8000);
                 if (!response.ok) throw new Error(`links.yaml 请求失败：${response.status}`);
                 config = normalizeConfig(jsyaml.load(await response.text()));
+                applyLocalLinksOverride();
                 return true;
             } catch (e) {
                 console.warn('无法加载 links.yaml，继续使用内置链接配置。', e);
@@ -4396,6 +4846,7 @@
             img.referrerPolicy = 'no-referrer';
             // 图标属于装饰性资源，降优先级首屏加载，关键文本/首屏内容优先
             img.fetchPriority = 'low';
+            img.setAttribute('fetchpriority', 'low');
             img.alt = name;
             let triedFallback = false;
             const useFallback = () => {
@@ -4441,6 +4892,24 @@
             return parts.length > 2 ? parts.slice(0, 2).join('\u0001') : parts.join('\u0001');
         }
 
+        const PINNED_KEY = 'v14-pinned-links';
+
+        function getPinnedSet() {
+            const arr = LS.get(PINNED_KEY, []);
+            return new Set(Array.isArray(arr) ? arr.map(String) : []);
+        }
+
+        function togglePinLink(link) {
+            const key = linkKey(link);
+            const set = getPinnedSet();
+            if (set.has(key)) set.delete(key);
+            else set.add(key);
+            LS.set(PINNED_KEY, Array.from(set));
+            if (activeCatFilter === 'pinned' && set.size === 0) activeCatFilter = 'all';
+            renderCatFilterBar();
+            applySearch(els.searchIn ? els.searchIn.value : '');
+        }
+
         function buildCard(link, query) {
             const a = document.createElement('a');
             a.href = link.url;
@@ -4484,6 +4953,38 @@
             info.appendChild(urlRow);
             a.appendChild(info);
 
+            const pinned = getPinnedSet().has(a.dataset.key);
+            const pinBtn = document.createElement('button');
+            pinBtn.type = 'button';
+            pinBtn.className = 'card-pin-btn' + (pinned ? ' is-pinned' : '');
+            pinBtn.textContent = pinned ? '★' : '☆';
+            pinBtn.title = pinned ? '取消常用星标' : '标记为常用站点';
+            pinBtn.setAttribute('aria-pressed', String(pinned));
+            pinBtn.setAttribute('aria-label', `${pinned ? '取消星标' : '星标'} ${link.name}`);
+            pinBtn.addEventListener('click', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                togglePinLink(link);
+                const nowPinned = getPinnedSet().has(a.dataset.key);
+                pinBtn.classList.toggle('is-pinned', nowPinned);
+                pinBtn.textContent = nowPinned ? '★' : '☆';
+                pinBtn.setAttribute('aria-pressed', String(nowPinned));
+            });
+            a.appendChild(pinBtn);
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'card-edit-btn';
+            editBtn.textContent = '✎';
+            editBtn.title = '编辑或删除此链接';
+            editBtn.setAttribute('aria-label', `编辑 ${link.name}`);
+            editBtn.addEventListener('click', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (typeof openLinkEditor === 'function') openLinkEditor(link);
+            });
+            a.appendChild(editBtn);
+
             // 返回结构与卡片引用：增量搜索需要 el 与 nameEl，render 全量时用 el
             return { el: a, nameEl, link };
         }
@@ -4492,7 +4993,104 @@
         // 卡片 DOM 在 buildBoard 时一次性建成（DocumentFragment 单次插入），
         // 之后 applySearch 不再重建任何卡片节点：只切 display、更新命中高亮与计数。
         // 这样敲一个键只做 34 次显隐切换，而非重建 374 个节点。
+        const CUSTOM_LINKS_KEY = 'v14-custom-links';
+
+        function applyLocalLinksOverride() {
+            const saved = LS.get(CUSTOM_LINKS_KEY, null);
+            if (!Array.isArray(saved) || !saved.length) return false;
+            const catSet = new Set(config.categories.map(c => c.id));
+            const valid = saved.filter(l => {
+                if (!l || !l.name || !catSet.has(String(l.cat))) return false;
+                try {
+                    const p = new URL(String(l.url)).protocol;
+                    return p === 'http:' || p === 'https:';
+                } catch (e) { return false; }
+            }).map(l => ({
+                name: String(l.name),
+                url: String(l.url),
+                cat: String(l.cat),
+                icon: String(l.icon || '')
+            }));
+            if (!valid.length) return false;
+            config.links = valid;
+            return true;
+        }
+
         let boardState = null; // { columns: [{catId, colEl, listEl, countEl}], cards: [buildCard 返回值] }
+        let activeCatFilter = 'all';
+
+        function renderCatFilterBar() {
+            if (!els.catFilterBar) return;
+            const bar = els.catFilterBar;
+            bar.innerHTML = '';
+            const total = config.links.length;
+
+            const mkPill = (id, label, count, emoji) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'cat-pill' + (activeCatFilter === id ? ' is-active' : '');
+                btn.dataset.cat = id;
+                btn.setAttribute('aria-pressed', String(activeCatFilter === id));
+                if (emoji) {
+                    const ic = document.createElement('span');
+                    ic.setAttribute('aria-hidden', 'true');
+                    ic.textContent = emoji;
+                    btn.appendChild(ic);
+                }
+                btn.appendChild(document.createTextNode(label));
+                const cnt = document.createElement('span');
+                cnt.className = 'pill-count';
+                cnt.textContent = `(${count})`;
+                btn.appendChild(cnt);
+                btn.addEventListener('click', () => {
+                    activeCatFilter = id;
+                    renderCatFilterBar();
+                    applySearch(els.searchIn ? els.searchIn.value : '');
+                });
+                return btn;
+            };
+
+            bar.appendChild(mkPill('all', 'ALL', total, '◈'));
+            const pinnedSet = getPinnedSet();
+            const pinnedCount = config.links.filter(l => pinnedSet.has(linkKey(l))).length;
+            if (pinnedCount > 0) {
+                bar.appendChild(mkPill('pinned', '常用', pinnedCount, '★'));
+            }
+            config.categories.forEach(cat => {
+                const count = config.links.filter(l => l.cat === cat.id).length;
+                if (count > 0) {
+                    bar.appendChild(mkPill(cat.id, cat.name, count, categoryEmojis[cat.id] || '✦'));
+                }
+            });
+
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'cat-pill cat-add-btn';
+            addBtn.textContent = '+ 新增链接';
+            addBtn.title = '新增一条导航链接（自动暂存本机）';
+            addBtn.addEventListener('click', () => {
+                if (typeof openLinkEditor === 'function') openLinkEditor(null);
+            });
+            bar.appendChild(addBtn);
+
+            if (Array.isArray(LS.get(CUSTOM_LINKS_KEY, null))) {
+                const resetBtn = document.createElement('button');
+                resetBtn.type = 'button';
+                resetBtn.className = 'cat-pill';
+                resetBtn.textContent = '↺ 恢复默认';
+                resetBtn.title = '清除本机暂存的链接修改，恢复仓库默认列表';
+                resetBtn.addEventListener('click', () => {
+                    if (!confirm('确定清除本机暂存的链接修改，恢复为默认列表吗？')) return;
+                    LS.remove(CUSTOM_LINKS_KEY);
+                    location.reload();
+                });
+                bar.appendChild(resetBtn);
+            }
+
+            if (els.dataExportBtn) {
+                els.dataExportBtn.classList.toggle('has-unsynced', Array.isArray(LS.get(CUSTOM_LINKS_KEY, null)));
+            }
+        }
 
         const siteAliases = {
             'bilibili': ['b站', 'blbl', 'bili', '弹幕', '哔哩哔哩'],
@@ -4552,6 +5150,7 @@
 
                 const col = document.createElement('section');
                 col.className = 'cat-column';
+                col.dataset.cat = cat.id;
                 col.setAttribute('aria-labelledby', `cat-title-${cat.id}`);
                 col.style.animationDelay = `${catIdx * 0.1}s`;
 
@@ -4588,6 +5187,7 @@
 
             els.renderArea.appendChild(frag);
             boardState = { columns, cards };
+            renderCatFilterBar();
         }
 
         // 增量搜索：遍历已建的卡片，切换显隐、刷新命中高亮与各分类计数。
@@ -4603,8 +5203,11 @@
             if (focusedCard) focusedCard.classList.remove('focused');
             let total = 0;
 
+            const pinnedSet = activeCatFilter === 'pinned' ? getPinnedSet() : null;
             for (const card of boardState.cards) {
-                const visible = matchCard(card.link, { name: card.catName }, q);
+                const catOk = activeCatFilter === 'all'
+                    || (pinnedSet ? pinnedSet.has(card.el.dataset.key) : card.catId === activeCatFilter);
+                const visible = catOk && matchCard(card.link, { name: card.catName }, q);
                 card.el.style.display = visible ? '' : 'none';
                 if (visible) {
                     total++;
@@ -4815,6 +5418,7 @@
 
         // --- 天气：本地缓存 + TTL 节流（后台标签页与新鲜缓存都不发请求） ---
         const WEATHER_KEY = 'cyber-v14-weather';
+        const WEATHER_CITY_KEY = 'cyber-v14-weather-city';
         const WEATHER_TTL_MS = 3600000; // 1 小时内视为新鲜，不重复打 wttr.in
         let weatherFetching = false;    // 同一时刻只允许一个在途请求
 
@@ -4848,11 +5452,15 @@
             weatherFetching = true;
             if (force) els.weatherDesc.textContent = 'SYNCING...';
             try {
-                const res = await fetchWithTimeout('https://wttr.in/?format=j1', {}, 8000);
+                const city = String(LS.get(WEATHER_CITY_KEY, '') || '').trim();
+                const endpoint = city
+                    ? `https://wttr.in/${encodeURIComponent(city)}?format=j1`
+                    : 'https://wttr.in/?format=j1';
+                const res = await fetchWithTimeout(endpoint, {}, 8000);
                 const data = await res.json();
                 const cur = data.current_condition[0];
                 const tempC = cur.temp_C;
-                const desc = cur.weatherDesc[0].value;
+                const desc = (city ? `${city} · ` : '') + cur.weatherDesc[0].value;
                 applyWeather(tempC, desc);
                 LS.set(WEATHER_KEY, { tempC, desc, ts: Date.now() });
             } catch (e) {
@@ -4865,13 +5473,30 @@
         function setupWeatherInteractive() {
             if (!els.weatherPanel) return;
             const trigger = () => updateWeather(true);
-            els.weatherPanel.addEventListener('click', trigger);
+            els.weatherPanel.addEventListener('click', e => {
+                if (e.target.closest('#weather-city-btn')) return;
+                trigger();
+            });
             els.weatherPanel.addEventListener('keydown', e => {
+                if (e.target.closest('#weather-city-btn')) return;
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
                     trigger();
                 }
             });
+            if (els.weatherCityBtn) {
+                els.weatherCityBtn.addEventListener('click', e => {
+                    e.stopPropagation();
+                    const cur = String(LS.get(WEATHER_CITY_KEY, '') || '');
+                    const next = prompt('设置固定天气城市（英文或拼音如 Beijing / Shanghai；留空则自动 IP 定位）：', cur);
+                    if (next === null) return;
+                    const trimmed = next.trim();
+                    if (trimmed) LS.set(WEATHER_CITY_KEY, trimmed);
+                    else LS.remove(WEATHER_CITY_KEY);
+                    LS.remove(WEATHER_KEY);
+                    updateWeather(true);
+                });
+            }
         }
 
         // --- 电量等级颜色分级辅助函数 (<30% 红色, 30%-60% 蓝色, >60% 绿色, 充电高能绿) ---
@@ -5532,20 +6157,33 @@
             };
 
             const save = () => {
-                const items = Array.from(els.memoList.querySelectorAll('.memo .txt')).map(s => s.textContent);
+                const items = Array.from(els.memoList.querySelectorAll('.memo')).map(m => ({
+                    text: m.querySelector('.txt')?.textContent || '',
+                    done: m.classList.contains('is-done')
+                }));
                 LS.set(KEY, items);
                 refreshEmptyHint();
             };
 
-            const add = (text) => {
+            const add = (entry) => {
+                const text = typeof entry === 'string' ? entry : (entry && entry.text);
+                const done = Boolean(entry && typeof entry === 'object' && entry.done);
                 if (!text) return;
                 const d = document.createElement('div');
-                d.className = 'memo';
+                d.className = 'memo' + (done ? ' is-done' : '');
                 d.setAttribute('role', 'listitem');
 
                 const span = document.createElement('span');
                 span.className = 'txt';
+                span.title = '点击切换完成状态';
                 span.textContent = text;
+
+                const copyBtn = document.createElement('button');
+                copyBtn.className = 'copy-btn';
+                copyBtn.type = 'button';
+                copyBtn.title = '复制备忘';
+                copyBtn.setAttribute('aria-label', '复制该备忘');
+                copyBtn.textContent = '⎘';
 
                 const del = document.createElement('button');
                 del.className = 'del';
@@ -5554,15 +6192,34 @@
                 del.textContent = '✕';
 
                 d.appendChild(span);
+                d.appendChild(copyBtn);
                 d.appendChild(del);
                 els.memoList.appendChild(d);
             };
 
             els.memoList.addEventListener('click', e => {
-                const btn = e.target.closest('.del');
-                if (!btn) return;
-                btn.closest('.memo')?.remove();
-                save();
+                const delBtn = e.target.closest('.del');
+                if (delBtn) {
+                    delBtn.closest('.memo')?.remove();
+                    save();
+                    return;
+                }
+                const copyBtn = e.target.closest('.copy-btn');
+                if (copyBtn) {
+                    const txt = copyBtn.closest('.memo')?.querySelector('.txt')?.textContent || '';
+                    if (txt && navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(txt).then(() => {
+                            copyBtn.textContent = '✓';
+                            setTimeout(() => { copyBtn.textContent = '⎘'; }, 1000);
+                        }).catch(() => {});
+                    }
+                    return;
+                }
+                const txtEl = e.target.closest('.txt');
+                if (txtEl) {
+                    txtEl.closest('.memo')?.classList.toggle('is-done');
+                    save();
+                }
             });
 
             els.memoIn.addEventListener('keydown', e => {
@@ -5924,6 +6581,149 @@
         }
 
         // --- Bing 式搜索历史（持久化到 localStorage，最多保留 20 条） ---
+        let openLinkEditor = null;
+
+        function setupLinkEditor() {
+            if (!els.linkEditorModal || !els.linkEditorForm) return;
+            let editingLink = null;
+            let prevFocus = null;
+
+            const toHttpUrl = raw => {
+                try {
+                    const u = new URL(String(raw || '').trim());
+                    return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : '';
+                } catch (e) { return ''; }
+            };
+
+            const close = () => {
+                els.linkEditorModal.hidden = true;
+                editingLink = null;
+                if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
+                prevFocus = null;
+            };
+
+            const updateIconPreview = () => {
+                if (!els.linkEdPreview) return;
+                const name = els.linkEdName.value.trim() || '?';
+                const url = toHttpUrl(els.linkEdUrl.value);
+                const icon = toHttpUrl(els.linkEdIcon.value);
+                els.linkEdPreview.replaceChildren(buildIcon({ name, url, icon }));
+            };
+
+            const debouncedPreview = debounce(updateIconPreview, 200);
+            els.linkEdName.addEventListener('input', debouncedPreview);
+            els.linkEdUrl.addEventListener('input', debouncedPreview);
+            els.linkEdIcon.addEventListener('input', debouncedPreview);
+
+            openLinkEditor = link => {
+                editingLink = link || null;
+                prevFocus = document.activeElement;
+                els.linkEdCat.innerHTML = '';
+                config.categories.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.textContent = `${c.name} (${c.id})`;
+                    els.linkEdCat.appendChild(opt);
+                });
+                if (editingLink) {
+                    els.linkEditorTitle.textContent = 'LINK_EDITOR // 编辑链接';
+                    els.linkEdName.value = editingLink.name || '';
+                    els.linkEdUrl.value = editingLink.url || '';
+                    els.linkEdCat.value = editingLink.cat || (config.categories[0] && config.categories[0].id) || 'dev';
+                    els.linkEdIcon.value = editingLink.icon || '';
+                    els.linkEdDelete.hidden = false;
+                } else {
+                    els.linkEditorTitle.textContent = 'LINK_EDITOR // 新增链接';
+                    els.linkEdName.value = '';
+                    els.linkEdUrl.value = '';
+                    els.linkEdCat.value = (activeCatFilter !== 'all' ? activeCatFilter : (config.categories[0] && config.categories[0].id)) || 'dev';
+                    els.linkEdIcon.value = '';
+                    els.linkEdDelete.hidden = true;
+                }
+                els.linkEdHint.textContent = '修改会自动暂存至本机浏览器（刷新不丢）；如需同步到 GitHub，请点「保存并导出…」。';
+                updateIconPreview();
+                els.linkEditorModal.hidden = false;
+                els.linkEdName.focus();
+            };
+
+            const saveLink = (andExport = false) => {
+                const name = els.linkEdName.value.trim();
+                const url = toHttpUrl(els.linkEdUrl.value);
+                const cat = els.linkEdCat.value;
+                const iconRaw = els.linkEdIcon.value.trim();
+                const icon = iconRaw ? toHttpUrl(iconRaw) : '';
+                if (!name || !url) {
+                    els.linkEdHint.textContent = '请填写有效的站点名称与 http/https URL。';
+                    return;
+                }
+                if (iconRaw && !icon) {
+                    els.linkEdHint.textContent = '图标 URL 必须是合法的 http/https 地址，或留空自动获取。';
+                    return;
+                }
+                if (editingLink) {
+                    const oldKey = linkKey(editingLink);
+                    const oldCat = editingLink.cat;
+                    editingLink.name = name;
+                    editingLink.url = url;
+                    editingLink.cat = cat;
+                    editingLink.icon = icon;
+                    const newKey = linkKey(editingLink);
+                    if (oldKey !== newKey) {
+                        const allOrder = LS.get(ORDER_KEY, {});
+                        if (allOrder && Array.isArray(allOrder[oldCat])) {
+                            allOrder[oldCat] = oldCat === cat
+                                ? allOrder[oldCat].map(k => (normalizeOrderKey(k) === oldKey ? newKey : k))
+                                : allOrder[oldCat].filter(k => normalizeOrderKey(k) !== oldKey);
+                            LS.set(ORDER_KEY, allOrder);
+                        }
+                        const pinned = getPinnedSet();
+                        if (pinned.has(oldKey)) {
+                            pinned.delete(oldKey);
+                            pinned.add(newKey);
+                            LS.set(PINNED_KEY, Array.from(pinned));
+                        }
+                    }
+                } else {
+                    config.links.push({ name, url, cat, icon });
+                }
+                LS.set(CUSTOM_LINKS_KEY, config.links);
+                boardState = null;
+                render(els.searchIn ? els.searchIn.value : '');
+                close();
+                if (andExport && els.dataExportBtn) {
+                    els.dataExportBtn.click();
+                }
+            };
+
+            els.linkEditorForm.addEventListener('submit', e => {
+                e.preventDefault();
+                saveLink(false);
+            });
+
+            if (els.linkEdSaveExport) {
+                els.linkEdSaveExport.addEventListener('click', () => saveLink(true));
+            }
+
+            els.linkEdDelete.addEventListener('click', () => {
+                if (!editingLink) return;
+                const idx = config.links.indexOf(editingLink);
+                if (idx >= 0) config.links.splice(idx, 1);
+                LS.set(CUSTOM_LINKS_KEY, config.links);
+                boardState = null;
+                render(els.searchIn ? els.searchIn.value : '');
+                close();
+            });
+
+            els.linkEdClose.addEventListener('click', close);
+            els.linkEdCancel.addEventListener('click', close);
+            els.linkEditorModal.addEventListener('click', e => {
+                if (e.target === els.linkEditorModal) close();
+            });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && !els.linkEditorModal.hidden) close();
+            });
+        }
+
         const SEARCH_HISTORY_KEY = 'v14-search-history';
         const MAX_HISTORY = 20;
 
@@ -5971,8 +6771,16 @@
                     return;
                 }
             }
-            window.location.href = 'https://www.bing.com/search?q=' + encodeURIComponent(trimmed);
+            window.location.href = {
+                g: 'https://www.google.com/search?q=',
+                d: 'https://chat.deepseek.com/?q=',
+                gh: 'https://github.com/search?q=',
+                bd: 'https://www.baidu.com/s?wd=',
+                bing: 'https://www.bing.com/search?q='
+            }[activeSearchEngine || 'bing'] + encodeURIComponent(trimmed);
         }
+
+        let activeSearchEngine = 'bing';
 
         function setupSearch() {
             const input = els.searchIn;
@@ -5986,6 +6794,7 @@
                         hint.classList.remove('is-hidden');
                     } else {
                         hint.innerHTML = hintHtml;
+                        syncEnginePills();
                     }
                 }
                 // 只把结果数送进 live 区域；render-area 自身不是 live 区域，否则会重读整个看板
@@ -6000,6 +6809,27 @@
             const hint = document.querySelector('.search-hint');
             const hintHtml = hint ? hint.innerHTML : '';
             let historyIdx = -1;
+
+            const syncEnginePills = () => {
+                if (!hint) return;
+                hint.querySelectorAll('.hint-engine').forEach(b => {
+                    const on = (b.dataset.engine || 'bing') === activeSearchEngine;
+                    b.classList.toggle('is-active', on);
+                    b.setAttribute('aria-pressed', String(on));
+                });
+            };
+
+            if (hint) {
+                hint.addEventListener('click', e => {
+                    const btn = e.target.closest('.hint-engine');
+                    if (!btn) return;
+                    activeSearchEngine = btn.dataset.engine || 'bing';
+                    syncEnginePills();
+                    const names = { bing: 'Bing', g: 'Google', d: 'DeepSeek', gh: 'GitHub', bd: '百度' };
+                    input.placeholder = `Query ${names[activeSearchEngine] || 'Global'} Intelligence...`;
+                    input.focus();
+                });
+            }
 
             function getHistoryItems() {
                 return Array.from(histList.querySelectorAll('.history-item'));
@@ -6061,6 +6891,7 @@
                     els.searchClear.hidden = true;
                     if (hint) {
                         hint.innerHTML = hintHtml;
+                        syncEnginePills();
                         hint.classList.remove('is-hidden');
                     }
                     if (els.searchStatus) els.searchStatus.textContent = '';
@@ -6138,8 +6969,13 @@
                     e.preventDefault();
                     setFocus(Math.max(focusIdx - 1, 0));
                 } else if (e.key === 'Enter') {
-                    // 有输入内容 → 触发搜索；空框 → 保留原有的打开选中链接行为
                     e.preventDefault();
+                    if (e.ctrlKey || e.metaKey) {
+                        const target = focusIdx >= 0 ? cards[focusIdx] : cards[0];
+                        if (target) window.location.href = target.href;
+                        return;
+                    }
+                    // 有输入内容 → 触发搜索；空框 → 保留原有的打开选中链接行为
                     if (historyIdx >= 0 && historyItems[historyIdx]) {
                         input.value = historyItems[historyIdx].dataset.query;
                     }
@@ -6161,6 +6997,7 @@
                     if (els.searchClear) els.searchClear.hidden = true;
                     if (hint) {
                         hint.innerHTML = hintHtml;
+                        syncEnginePills();
                         hint.classList.remove('is-hidden');
                     }
                     if (els.searchStatus) els.searchStatus.textContent = '';
@@ -6280,7 +7117,8 @@
                 glow: true,
                 crosshair: true,
                 pulse: true,
-                trail: true
+                trail: true,
+                scanlines: false
             };
 
             const saved = LS.get(FX_KEY, null);
@@ -6300,6 +7138,7 @@
                 document.documentElement.setAttribute('data-fx-crosshair', String(cfg.crosshair));
                 document.documentElement.setAttribute('data-fx-pulse', String(cfg.pulse));
                 document.documentElement.setAttribute('data-fx-trail', String(cfg.trail));
+                document.documentElement.setAttribute('data-fx-scanlines', String(Boolean(cfg.scanlines)));
 
                 if (masterBtn) {
                     masterBtn.textContent = cfg.enabled ? 'ON' : 'OFF';
@@ -6345,11 +7184,13 @@
                 ch.addEventListener('click', () => {
                     const key = ch.dataset.fx;
                     cfg[key] = !cfg[key];
-                    // 如果至少开启了一项，主开关自动置为 ON
-                    if (cfg[key]) cfg.enabled = true;
-                    // 如果所有子项都被关闭，主开关置为 OFF
-                    if (!cfg.glow && !cfg.crosshair && !cfg.pulse && !cfg.trail) {
-                        cfg.enabled = false;
+                    if (key !== 'scanlines') {
+                        // 如果至少开启了一项，主开关自动置为 ON
+                        if (cfg[key]) cfg.enabled = true;
+                        // 如果所有子项都被关闭，主开关置为 OFF
+                        if (!cfg.glow && !cfg.crosshair && !cfg.pulse && !cfg.trail) {
+                            cfg.enabled = false;
+                        }
                     }
                     syncFxState();
                 });
@@ -8106,6 +8947,7 @@
                 focusRemaining = 25 * 60;
                 updateFocusDisplay();
                 widget.classList.add('is-focusing');
+                document.body.classList.add('is-focus-mode');
                 playDroneSound('focus');
                 showBubble('⏱【25分钟专注模式已启动】我将为您警戒干扰，全力冲锋！', 4500);
 
@@ -8122,6 +8964,7 @@
                 clearInterval(focusTimer);
                 focusTimer = null;
                 widget.classList.remove('is-focusing');
+                document.body.classList.remove('is-focus-mode');
                 if (completed) {
                     playDroneSound('victory');
                     triggerBarrelRoll();
@@ -8740,6 +9583,7 @@
             setupHackerMatrix();
             setupMemo();
             setupDataPort();
+            setupLinkEditor();
             setupSearch();
             setupSidebar();
             setupDragSort();
@@ -8747,6 +9591,7 @@
 
             // 核心 DOM 注入与外部 API 请求延迟一帧，为骨架渲染让路
             setTimeout(() => {
+                applyLocalLinksOverride();
                 render();
                 loadConfig().then(loaded => {
                     if (loaded) render(els.searchIn.value);
