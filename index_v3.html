@@ -72,7 +72,7 @@
             --grid-color: rgba(0, 242, 255, 0.05);
             --scroll-track: rgba(128, 128, 128, 0.1);
             --scroll-thumb: rgba(0, 242, 255, 0.55);
-            --sidebar-w: 320px;
+            --sidebar-w: 296px;
             --card-scale: 1;
         }
 
@@ -222,37 +222,25 @@
             flex-shrink: 0;
             background: var(--panel);
             backdrop-filter: blur(40px);
-            border-right: 1px solid var(--border);
-            padding: 30px;
+            border-right: 1px solid rgba(128, 128, 128, 0.16);
+            padding: 22px;
             display: flex;
             flex-direction: column;
-            gap: 20px;
+            gap: 14px;
             z-index: 100;
             overflow-y: auto;
         }
 
         .side-panel {
             position: relative;
-            background: rgba(128, 128, 128, 0.05);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 18px;
-            border-left: 4px solid var(--neon);
+            background: rgba(128, 128, 128, 0.035);
+            border: 1px solid rgba(128, 128, 128, 0.14);
+            border-radius: 12px;
+            padding: 14px 16px;
         }
 
-        /* 战术边角拐角标（HUD Corner Brackets） */
-        .side-panel::before {
-            content: '';
-            position: absolute;
-            top: -1px;
-            right: -1px;
-            width: 8px;
-            height: 8px;
-            border-top: 2px solid var(--neon);
-            border-right: 2px solid var(--neon);
-            border-top-right-radius: 10px;
-            pointer-events: none;
-            opacity: 0.65;
+        .clock-wrap.side-panel {
+            border-color: color-mix(in srgb, var(--neon) 28%, transparent);
         }
 
         .weather-panel {
@@ -589,7 +577,7 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            padding: 28px 36px;
+            padding: 26px 34px;
             overflow-y: auto;
             overflow-x: hidden;
             min-width: 0;
@@ -597,27 +585,27 @@
 
         .search-container {
             width: 100%;
-            max-width: 860px;
-            margin-bottom: 18px;
+            max-width: 100%;
+            margin-bottom: 16px;
         }
 
         .search-bar {
             width: 100%;
-            padding: 18px 25px;
-            font-size: 1.2rem;
+            padding: 15px 22px;
+            font-size: 1.05rem;
             background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 15px;
+            border: 1px solid rgba(128, 128, 128, 0.22);
+            border-radius: 12px;
             color: var(--text-main);
             backdrop-filter: blur(10px);
             outline: none;
-            transition: 0.3s;
+            transition: border-color 0.25s, box-shadow 0.25s;
             font-family: inherit;
         }
 
         .search-bar:focus {
             border-color: var(--neon);
-            box-shadow: 0 0 20px var(--neon);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--neon) 16%, transparent);
         }
 
         /* --- 搜索栏与外设 HUD 布局 --- */
@@ -999,7 +987,44 @@
         }
 
         .search-wrap .search-bar {
-            padding-right: 106px;
+            padding-left: 118px;
+            padding-right: 102px;
+        }
+
+        .search-engine-select {
+            position: absolute;
+            left: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 2;
+            height: 36px;
+            padding: 0 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(128, 128, 128, 0.2);
+            background: rgba(128, 128, 128, 0.08);
+            color: var(--neon);
+            font-family: 'JetBrains Mono', 'Noto Sans SC', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .search-engine-select:hover,
+        .search-engine-select:focus-visible {
+            border-color: var(--neon);
+            background: color-mix(in srgb, var(--neon) 12%, transparent);
+        }
+
+        .search-engine-select option {
+            background: #10121e;
+            color: #ffffff;
+        }
+
+        [data-theme="light"] .search-engine-select option {
+            background: #ffffff;
+            color: #14161f;
         }
 
         .search-clear {
@@ -1142,8 +1167,8 @@
 
         #render-area {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(calc(265px * var(--card-scale)), 1fr));
-            gap: 24px 28px;
+            grid-template-columns: repeat(auto-fit, minmax(calc(225px * var(--card-scale)), 1fr));
+            gap: 22px;
             align-items: start;
             padding-bottom: 24px;
         }
@@ -1199,44 +1224,28 @@
 
         .cat-header {
             font-family: 'Orbitron', 'JetBrains Mono', 'Noto Sans SC', sans-serif;
-            font-size: 1.08rem;
+            font-size: 0.9rem;
             font-weight: 700;
             color: var(--text-main);
-            margin-bottom: 22px;
-            padding: 8px 12px;
-            border-left: 4px solid var(--neon-alt);
-            border-bottom: 1px solid color-mix(in srgb, var(--neon-alt) 36%, transparent);
-            letter-spacing: 2.5px;
-            text-shadow: 0 0 18px color-mix(in srgb, var(--neon-alt) 58%, transparent);
+            margin-bottom: 14px;
+            padding: 6px 10px;
+            border-left: 3px solid var(--neon-alt);
+            border-bottom: 1px solid rgba(128, 128, 128, 0.14);
+            letter-spacing: 1.6px;
             display: flex;
             align-items: center;
-            gap: 9px;
+            gap: 8px;
         }
 
         .cat-emoji {
             display: inline-grid;
             place-items: center;
-            width: 1.65em;
-            height: 1.65em;
-            font-size: 1.2em;
-            background: color-mix(in srgb, var(--neon-alt) 14%, transparent);
-            border: 1px solid color-mix(in srgb, var(--neon-alt) 44%, transparent);
-            border-radius: 7px;
-            animation: categoryPulse 2.8s ease-in-out infinite;
-        }
-
-        @keyframes categoryPulse {
-
-            0%,
-            100% {
-                transform: translateY(0) rotate(0);
-                filter: drop-shadow(0 0 0 transparent);
-            }
-
-            50% {
-                transform: translateY(-3px) rotate(-5deg);
-                filter: drop-shadow(0 0 8px var(--neon-alt));
-            }
+            width: 1.55em;
+            height: 1.55em;
+            font-size: 1.1em;
+            background: color-mix(in srgb, var(--neon-alt) 12%, transparent);
+            border: 1px solid color-mix(in srgb, var(--neon-alt) 35%, transparent);
+            border-radius: 6px;
         }
 
         .cat-count {
@@ -1247,21 +1256,21 @@
         .links-list {
             display: flex;
             flex-direction: column;
-            gap: calc(12px * var(--card-scale));
+            gap: calc(9px * var(--card-scale));
         }
 
         .link-card {
             --card-accent: var(--neon);
             background: rgba(128, 128, 128, 0.03);
-            border: 1px solid rgba(128, 128, 128, 0.08);
-            border-radius: calc(14px * var(--card-scale));
-            padding: calc(13px * var(--card-scale)) calc(18px * var(--card-scale)) calc(13px * var(--card-scale)) calc(10px * var(--card-scale));
+            border: 1px solid rgba(128, 128, 128, 0.1);
+            border-radius: calc(11px * var(--card-scale));
+            padding: calc(10px * var(--card-scale)) calc(14px * var(--card-scale));
             display: flex;
             align-items: center;
-            gap: calc(15px * var(--card-scale));
+            gap: calc(12px * var(--card-scale));
             text-decoration: none;
             color: inherit;
-            transition: all 0.35s cubic-bezier(0.165, 0.84, 0.44, 1);
+            transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
             position: relative;
             overflow: hidden;
             isolation: isolate;
@@ -1271,48 +1280,93 @@
             content: '';
             position: absolute;
             z-index: -1;
-            inset: 0 auto 0 0;
-            width: 28%;
-            opacity: 0.3;
-            background: linear-gradient(90deg, var(--card-accent), transparent 100%);
-            transition: width 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+            inset: 0;
+            opacity: 0;
+            background: radial-gradient(circle at left center, color-mix(in srgb, var(--card-accent) 22%, transparent), transparent 70%);
+            transition: opacity 0.25s ease;
         }
 
         .link-card:hover,
         .link-card.focused {
-            background: color-mix(in srgb, var(--card-accent) 7%, var(--panel));
-            border-color: color-mix(in srgb, var(--card-accent) 72%, transparent);
-            transform: translateX(12px);
-            box-shadow: -10px 10px 25px rgba(0, 0, 0, 0.2), 0 0 20px color-mix(in srgb, var(--card-accent) 22%, transparent);
+            background: color-mix(in srgb, var(--card-accent) 6%, var(--panel));
+            border-color: color-mix(in srgb, var(--card-accent) 68%, transparent);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18), 0 0 14px color-mix(in srgb, var(--card-accent) 18%, transparent);
         }
 
         .link-card:hover::before,
         .link-card.focused::before {
-            width: 112%;
-            opacity: 0.48;
+            opacity: 1;
         }
 
-        /* 拖拽手柄：位于卡片左侧，悬停/聚焦时显现 */
+        /* 拖拽手柄：平时折叠不占宽，悬停卡片时再平滑展开 */
         .drag-handle {
             flex-shrink: 0;
             align-self: stretch;
-            width: calc(20px * var(--card-scale));
+            width: 0;
+            margin-left: calc(-8px * var(--card-scale));
+            overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
             color: var(--text-sub);
-            font-size: calc(1.15rem * var(--card-scale));
+            font-size: calc(1rem * var(--card-scale));
             line-height: 1;
-            border-radius: 8px;
+            border-radius: 6px;
             cursor: grab;
             opacity: 0;
-            transition: opacity 0.25s ease, color 0.2s ease, background 0.2s ease;
+            transition: width 0.2s ease, margin 0.2s ease, opacity 0.2s ease, color 0.2s ease, background 0.2s ease;
             z-index: 2;
         }
 
         .link-card:hover .drag-handle,
         .link-card.focused .drag-handle {
-            opacity: 0.5;
+            width: calc(16px * var(--card-scale));
+            margin-left: 0;
+            opacity: 0.55;
+        }
+
+        /* 紧凑磁贴视图 (Tile View) */
+        #render-area.is-tile-view .links-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(calc(92px * var(--card-scale)), 1fr));
+            gap: calc(9px * var(--card-scale));
+        }
+
+        #render-area.is-tile-view .link-card {
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            padding: calc(13px * var(--card-scale)) calc(8px * var(--card-scale));
+            gap: calc(8px * var(--card-scale));
+        }
+
+        #render-area.is-tile-view .link-info {
+            width: 100%;
+            align-items: center;
+        }
+
+        #render-area.is-tile-view .link-name {
+            width: 100%;
+            font-size: calc(0.78rem * var(--card-scale));
+            text-align: center;
+        }
+
+        #render-area.is-tile-view .link-url-row,
+        #render-area.is-tile-view .drag-handle {
+            display: none;
+        }
+
+        #render-area.is-tile-view .card-actions {
+            top: 5px;
+            right: 5px;
+            transform: none;
+        }
+
+        #render-area.is-tile-view .card-actions button {
+            width: 20px;
+            height: 20px;
+            font-size: 0.65rem;
         }
 
         .drag-handle:hover {
@@ -1367,51 +1421,40 @@
             padding: 0 1px;
         }
 
-        /* 输入后淡出快捷键提示 */
+        /* 搜索栏下方极简快捷键提示行 */
         .search-hint {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 14px;
             align-items: center;
-            margin-bottom: 14px;
+            margin: 8px 4px 0;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.76rem;
+            font-size: 0.72rem;
             color: var(--text-sub);
+            opacity: 0.7;
             transition: opacity 0.2s;
         }
 
         .search-hint.is-hidden {
-            opacity: 0;
-            pointer-events: none;
+            opacity: 0.35;
         }
 
-        .hint-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            background: rgba(128, 128, 128, 0.08);
-            border: 1px solid rgba(128, 128, 128, 0.15);
-            padding: 2px 7px;
-            border-radius: 6px;
-            letter-spacing: 0.5px;
-        }
-
-        .hint-tag kbd {
+        .hint-inline kbd {
             color: var(--neon);
             font-weight: 700;
         }
 
         /* 精致图标与内嵌光影 */
         .icon-wrap {
-            width: calc(48px * var(--card-scale));
-            height: calc(48px * var(--card-scale));
+            width: calc(38px * var(--card-scale));
+            height: calc(38px * var(--card-scale));
             flex-shrink: 0;
-            border-radius: calc(10px * var(--card-scale));
+            border-radius: calc(9px * var(--card-scale));
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
         }
 
         .link-icon {
@@ -1924,26 +1967,6 @@
             color: var(--neon);
         }
 
-        /* 可点击搜索引擎切换胶囊 */
-        .hint-engine {
-            font-family: inherit;
-            font-size: inherit;
-            color: inherit;
-            cursor: pointer;
-            transition: border-color 0.2s, color 0.2s, background 0.2s;
-        }
-
-        .hint-engine:hover {
-            border-color: var(--neon);
-            color: var(--text-main);
-        }
-
-        .hint-engine.is-active {
-            border-color: var(--neon);
-            background: color-mix(in srgb, var(--neon) 16%, transparent);
-            color: var(--neon);
-        }
-
         /* 分类筛选胶囊栏 */
         .cat-filter-bar {
             display: flex;
@@ -1985,8 +2008,11 @@
             font-size: 0.68rem;
         }
 
-        .cat-add-btn {
+        .cat-view-btn {
             margin-left: auto;
+        }
+
+        .cat-add-btn {
             border-color: color-mix(in srgb, var(--neon-alt) 50%, transparent);
             color: var(--neon-alt);
         }
@@ -1997,10 +2023,24 @@
             color: var(--text-main);
         }
 
-        /* 卡片编辑按钮 */
-        .card-edit-btn {
-            position: relative;
+        /* 卡片右侧悬浮操作栏（平时不占文字宽度） */
+        .card-actions {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
             z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            pointer-events: none;
+        }
+
+        .card-actions button {
+            pointer-events: auto;
+        }
+
+        .card-edit-btn {
             border: 1px solid rgba(128, 128, 128, 0.22);
             background: var(--panel);
             color: var(--text-sub);
@@ -2012,13 +2052,15 @@
             font-size: 0.72rem;
             cursor: pointer;
             opacity: 0;
+            pointer-events: none;
             transition: opacity 0.2s, color 0.2s, border-color 0.2s;
             flex-shrink: 0;
         }
 
         .link-card:hover .card-edit-btn,
         .link-card:focus-within .card-edit-btn {
-            opacity: 0.85;
+            opacity: 0.92;
+            pointer-events: auto;
         }
 
         .card-edit-btn:hover {
@@ -2028,8 +2070,6 @@
         }
 
         .card-pin-btn {
-            position: relative;
-            z-index: 2;
             border: 1px solid rgba(128, 128, 128, 0.22);
             background: var(--panel);
             color: var(--text-sub);
@@ -2041,6 +2081,7 @@
             font-size: 0.72rem;
             cursor: pointer;
             opacity: 0;
+            pointer-events: none;
             transition: opacity 0.2s, color 0.2s, border-color 0.2s;
             flex-shrink: 0;
         }
@@ -2048,7 +2089,8 @@
         .link-card:hover .card-pin-btn,
         .link-card:focus-within .card-pin-btn,
         .card-pin-btn.is-pinned {
-            opacity: 0.9;
+            opacity: 0.92;
+            pointer-events: auto;
         }
 
         .card-pin-btn.is-pinned {
@@ -4083,19 +4125,15 @@
     <main class="main-content">
         <h1 class="sr-only">CYBER-DECK 个人导航</h1>
         <div class="search-container">
-            <div class="search-hint" id="search-hint">
-                <span class="hint-tag"><kbd>/</kbd> 聚焦</span>
-                <span class="hint-tag"><kbd>Esc</kbd> 清空</span>
-                <span class="hint-tag"><kbd>↑↓</kbd> 导航</span>
-                <span class="hint-tag"><kbd>Ctrl+↵</kbd> 直达卡片</span>
-                <button type="button" class="hint-tag hint-engine is-active" data-engine="bing" aria-pressed="true" title="设为默认引擎：Bing">Bing</button>
-                <button type="button" class="hint-tag hint-engine" data-engine="g" aria-pressed="false" title="设为默认引擎：Google (或输入 g 关键词)"><kbd>g</kbd> 谷歌</button>
-                <button type="button" class="hint-tag hint-engine" data-engine="d" aria-pressed="false" title="设为默认引擎：DeepSeek (或输入 d 关键词)"><kbd>d</kbd> DeepSeek</button>
-                <button type="button" class="hint-tag hint-engine" data-engine="gh" aria-pressed="false" title="设为默认引擎：GitHub (或输入 gh 关键词)"><kbd>gh</kbd> GitHub</button>
-                <button type="button" class="hint-tag hint-engine" data-engine="bd" aria-pressed="false" title="设为默认引擎：百度 (或输入 bd 关键词)"><kbd>bd</kbd> 百度</button>
-            </div>
             <div class="search-row">
                 <form class="search-wrap" id="search-form" role="search" aria-label="全局搜索">
+                    <select class="search-engine-select" id="search-engine-select" aria-label="选择默认搜索引擎" title="切换默认搜索引擎">
+                        <option value="bing">Bing</option>
+                        <option value="g">Google</option>
+                        <option value="d">DeepSeek</option>
+                        <option value="gh">GitHub</option>
+                        <option value="bd">百度</option>
+                    </select>
                     <input type="text" class="search-bar" id="search-in" placeholder="Query Global Intelligence..."
                            autocomplete="off" role="combobox" aria-label="搜索链接" aria-describedby="search-hint"
                            aria-controls="search-history-list" aria-haspopup="listbox" aria-autocomplete="list"
@@ -4137,6 +4175,12 @@
                         <span class="chip-val" id="hud-mouse-val">--</span>
                     </button>
                 </div>
+            </div>
+            <div class="search-hint" id="search-hint">
+                <span class="hint-inline"><kbd>/</kbd> 聚焦</span>
+                <span class="hint-inline"><kbd>↑↓</kbd> 导航</span>
+                <span class="hint-inline"><kbd>Ctrl+↵</kbd> 直达卡片</span>
+                <span class="hint-inline"><kbd>g</kbd>/<kbd>d</kbd>/<kbd>gh</kbd>/<kbd>bd</kbd> + 空格 分流</span>
             </div>
         </div>
 
@@ -4531,6 +4575,7 @@
             backdrop: byId('sidebar-backdrop'),
             searchIn: byId('search-in'),
             searchClear: byId('search-clear'),
+            searchEngineSelect: byId('search-engine-select'),
             searchStatus: byId('search-status'),
             renderArea: byId('render-area'),
             timeHm: byId('time-hm'),
@@ -4970,8 +5015,6 @@
                 pinBtn.textContent = nowPinned ? '★' : '☆';
                 pinBtn.setAttribute('aria-pressed', String(nowPinned));
             });
-            a.appendChild(pinBtn);
-
             const editBtn = document.createElement('button');
             editBtn.type = 'button';
             editBtn.className = 'card-edit-btn';
@@ -4983,7 +5026,12 @@
                 e.stopPropagation();
                 if (typeof openLinkEditor === 'function') openLinkEditor(link);
             });
-            a.appendChild(editBtn);
+
+            const actions = document.createElement('div');
+            actions.className = 'card-actions';
+            actions.appendChild(pinBtn);
+            actions.appendChild(editBtn);
+            a.appendChild(actions);
 
             // 返回结构与卡片引用：增量搜索需要 el 与 nameEl，render 全量时用 el
             return { el: a, nameEl, link };
@@ -5019,7 +5067,17 @@
         let boardState = null; // { columns: [{catId, colEl, listEl, countEl}], cards: [buildCard 返回值] }
         let activeCatFilter = 'all';
 
+        const VIEW_MODE_KEY = 'v14-view-mode';
+        let activeViewMode = LS.get(VIEW_MODE_KEY, 'list') === 'tile' ? 'tile' : 'list';
+
+        function applyViewMode() {
+            if (els.renderArea) {
+                els.renderArea.classList.toggle('is-tile-view', activeViewMode === 'tile');
+            }
+        }
+
         function renderCatFilterBar() {
+            applyViewMode();
             if (!els.catFilterBar) return;
             const bar = els.catFilterBar;
             bar.innerHTML = '';
@@ -5062,6 +5120,19 @@
                     bar.appendChild(mkPill(cat.id, cat.name, count, categoryEmojis[cat.id] || '✦'));
                 }
             });
+
+            const viewBtn = document.createElement('button');
+            viewBtn.type = 'button';
+            viewBtn.className = 'cat-pill cat-view-btn';
+            viewBtn.textContent = activeViewMode === 'tile' ? '☰ 清单' : '⊞ 磁贴';
+            viewBtn.title = activeViewMode === 'tile' ? '切换为详情清单视图' : '切换为紧凑图标磁贴视图';
+            viewBtn.setAttribute('aria-pressed', String(activeViewMode === 'tile'));
+            viewBtn.addEventListener('click', () => {
+                activeViewMode = activeViewMode === 'tile' ? 'list' : 'tile';
+                LS.set(VIEW_MODE_KEY, activeViewMode);
+                renderCatFilterBar();
+            });
+            bar.appendChild(viewBtn);
 
             const addBtn = document.createElement('button');
             addBtn.type = 'button';
@@ -6706,6 +6777,10 @@
 
             els.linkEdDelete.addEventListener('click', () => {
                 if (!editingLink) return;
+                if (config.links.length <= 1) {
+                    els.linkEdHint.textContent = '至少保留一条链接；如需重置请使用「↺ 恢复默认」。';
+                    return;
+                }
                 const idx = config.links.indexOf(editingLink);
                 if (idx >= 0) config.links.splice(idx, 1);
                 LS.set(CUSTOM_LINKS_KEY, config.links);
@@ -6719,8 +6794,31 @@
             els.linkEditorModal.addEventListener('click', e => {
                 if (e.target === els.linkEditorModal) close();
             });
+            els.linkEditorModal.addEventListener('keydown', e => {
+                if (e.key === 'Escape') {
+                    e.stopPropagation();
+                    close();
+                    return;
+                }
+                if (e.key !== 'Tab') return;
+                const focusables = Array.from(els.linkEditorModal.querySelectorAll('button, input, select'))
+                    .filter(el => el.offsetParent !== null && !el.hidden);
+                if (!focusables.length) return;
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            });
             document.addEventListener('keydown', e => {
-                if (e.key === 'Escape' && !els.linkEditorModal.hidden) close();
+                if (e.key === 'Escape' && !els.linkEditorModal.hidden) {
+                    e.stopImmediatePropagation();
+                    close();
+                }
             });
         }
 
@@ -6780,26 +6878,36 @@
             }[activeSearchEngine || 'bing'] + encodeURIComponent(trimmed);
         }
 
-        let activeSearchEngine = 'bing';
+        const SEARCH_ENGINE_KEY = 'v14-search-engine';
+        let activeSearchEngine = LS.get(SEARCH_ENGINE_KEY, 'bing');
+        if (!['bing', 'g', 'd', 'gh', 'bd'].includes(activeSearchEngine)) activeSearchEngine = 'bing';
 
         function setupSearch() {
+            const ENGINE_LABELS = { bing: 'Bing', g: 'Google', d: 'DeepSeek', ds: 'DeepSeek', gh: 'GitHub', bd: '百度', b: 'Bing' };
             const input = els.searchIn;
+            input.placeholder = `Query ${ENGINE_LABELS[activeSearchEngine] || 'Global'} Intelligence...`;
             const debouncedRender = debounce(v => {
                 render(v);
                 focusIdx = -1;
                 const q = String(v || '').trim();
+                const prefix = q.match(/^(g|d|ds|gh|bd|b)\s+(.+)$/i);
                 if (hint) {
-                    if (q) {
+                    if (prefix) {
+                        const engName = ENGINE_LABELS[prefix[1].toLowerCase()] || 'Search';
+                        hint.textContent = `// ROUTE → ${engName}: "${prefix[2].trim()}"`;
+                        hint.classList.remove('is-hidden');
+                    } else if (q) {
                         hint.innerHTML = `// ${lastResultCount} RESULT${lastResultCount === 1 ? '' : 'S'}`;
                         hint.classList.remove('is-hidden');
                     } else {
                         hint.innerHTML = hintHtml;
-                        syncEnginePills();
                     }
                 }
                 // 只把结果数送进 live 区域；render-area 自身不是 live 区域，否则会重读整个看板
                 if (els.searchStatus) {
-                    els.searchStatus.textContent = q ? `${lastResultCount} 个匹配结果` : '';
+                    els.searchStatus.textContent = prefix
+                        ? `回车使用 ${ENGINE_LABELS[prefix[1].toLowerCase()] || '引擎'} 搜索 ${prefix[2].trim()}`
+                        : (q ? `${lastResultCount} 个匹配结果` : '');
                 }
             }, 120);
             const histBox = byId('search-history');
@@ -6810,23 +6918,19 @@
             const hintHtml = hint ? hint.innerHTML : '';
             let historyIdx = -1;
 
-            const syncEnginePills = () => {
-                if (!hint) return;
-                hint.querySelectorAll('.hint-engine').forEach(b => {
-                    const on = (b.dataset.engine || 'bing') === activeSearchEngine;
-                    b.classList.toggle('is-active', on);
-                    b.setAttribute('aria-pressed', String(on));
-                });
+            const syncEngineSelect = () => {
+                if (els.searchEngineSelect) {
+                    els.searchEngineSelect.value = activeSearchEngine;
+                }
+                input.placeholder = `Query ${ENGINE_LABELS[activeSearchEngine] || 'Global'} Intelligence...`;
             };
+            syncEngineSelect();
 
-            if (hint) {
-                hint.addEventListener('click', e => {
-                    const btn = e.target.closest('.hint-engine');
-                    if (!btn) return;
-                    activeSearchEngine = btn.dataset.engine || 'bing';
-                    syncEnginePills();
-                    const names = { bing: 'Bing', g: 'Google', d: 'DeepSeek', gh: 'GitHub', bd: '百度' };
-                    input.placeholder = `Query ${names[activeSearchEngine] || 'Global'} Intelligence...`;
+            if (els.searchEngineSelect) {
+                els.searchEngineSelect.addEventListener('change', () => {
+                    activeSearchEngine = els.searchEngineSelect.value || 'bing';
+                    LS.set(SEARCH_ENGINE_KEY, activeSearchEngine);
+                    syncEngineSelect();
                     input.focus();
                 });
             }
@@ -6891,7 +6995,6 @@
                     els.searchClear.hidden = true;
                     if (hint) {
                         hint.innerHTML = hintHtml;
-                        syncEnginePills();
                         hint.classList.remove('is-hidden');
                     }
                     if (els.searchStatus) els.searchStatus.textContent = '';
@@ -6997,7 +7100,6 @@
                     if (els.searchClear) els.searchClear.hidden = true;
                     if (hint) {
                         hint.innerHTML = hintHtml;
-                        syncEnginePills();
                         hint.classList.remove('is-hidden');
                     }
                     if (els.searchStatus) els.searchStatus.textContent = '';
@@ -7028,7 +7130,7 @@
         // --- 全局快捷键：/ 或 Ctrl+K 聚焦搜索 ---
         document.addEventListener('keydown', e => {
             const tag = (document.activeElement && document.activeElement.tagName) || '';
-            const typing = tag === 'INPUT' || tag === 'TEXTAREA';
+            const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
             if (e.key === '/' && !typing) {
                 e.preventDefault();
                 els.searchIn.focus();
@@ -7054,6 +7156,13 @@
         }
 
         function setupSidebar() {
+            const sysConfig = byId('sys-config-panel');
+            if (sysConfig) {
+                if (LS.get('v14-sys-config-open', false) === true) sysConfig.open = true;
+                sysConfig.addEventListener('toggle', () => {
+                    LS.set('v14-sys-config-open', sysConfig.open);
+                });
+            }
             els.menuBtn.addEventListener('click', () => toggleSidebar());
             els.backdrop.addEventListener('click', () => toggleSidebar(false));
 
@@ -7748,6 +7857,8 @@
 
             // --- 昼夜作息与作息提醒检测 ---
             let lastCircadianSpeech = 0;
+            let bubbleHideTimer = null;
+            let typeTimer = null;
 
             function checkCircadian() {
                 if (!widget) return;
@@ -8480,9 +8591,6 @@
             }
 
             // --- 对话气泡与打字机动效 ---
-            let bubbleHideTimer = null;
-            let typeTimer = null;
-
             function checkBubbleFlip() {
                 if (!els.droneWidget || !els.droneBubble) return;
                 const rect = els.droneWidget.getBoundingClientRect();
@@ -9574,13 +9682,17 @@
             updateClock();
             setInterval(updateClock, 1000);
 
-            setupBattery();
-            setupPeripherals();
-            setupWeatherInteractive();
-            setupCardScale();
-            setupMouseEffects();
-            setupDroneCompanion();
-            setupHackerMatrix();
+            [
+                setupBattery,
+                setupPeripherals,
+                setupWeatherInteractive,
+                setupCardScale,
+                setupMouseEffects,
+                setupDroneCompanion,
+                setupHackerMatrix
+            ].forEach(fn => {
+                try { fn(); } catch (e) { console.error(e); }
+            });
             setupMemo();
             setupDataPort();
             setupLinkEditor();
