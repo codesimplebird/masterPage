@@ -688,6 +688,15 @@
             color: var(--neon);
         }
 
+        .periph-chip.is-cached {
+            opacity: 0.68;
+            border-style: dashed;
+        }
+
+        .periph-side-row.is-cached {
+            opacity: 0.72;
+        }
+
         /* 保证大框内部的所有文字、图标浮在进度底条之上清晰可辨 */
         .periph-chip > *:not(.chip-liquid-fill) {
             position: relative;
@@ -765,50 +774,21 @@
             transition: background-color 0.3s ease;
         }
 
-        /* 核心高透流体波浪容器 */
+        /* 精密电池填充条（保持小尺寸下锐利清晰，不糊白斑） */
         .batt-fill {
             position: relative;
             height: 100%;
             width: 0%;
             border-radius: 1.5px;
-            background: color-mix(in srgb, var(--batt-color, var(--neon)) 28%, transparent);
-            box-shadow: inset 0 0 3px color-mix(in srgb, var(--batt-color, var(--neon)) 45%, transparent),
-                        1px 0 4px color-mix(in srgb, var(--batt-color, var(--neon)) 65%, transparent);
+            background: var(--batt-color, var(--neon));
+            opacity: 0.9;
             overflow: hidden;
             transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* 第一层：高透渐变光底 (透明度高，随电量右侧高亮) */
-        .batt-fill::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(
-                90deg,
-                color-mix(in srgb, var(--batt-color, var(--neon)) 25%, transparent) 0%,
-                color-mix(in srgb, var(--batt-color, var(--neon)) 55%, transparent) 70%,
-                color-mix(in srgb, var(--batt-color, var(--neon)) 80%, transparent) 100%
-            );
-            opacity: 0.85;
-            pointer-events: none;
-        }
-
-        /* 第二层：从左向右流动的波浪层 (动态液体波浪起伏) */
+        .batt-fill::before,
         .batt-fill::after {
-            content: '';
-            position: absolute;
-            top: -2px;
-            bottom: -2px;
-            left: 0;
-            width: 300%;
-            background-image:
-                radial-gradient(ellipse 6px 3.5px at 6px 3px, color-mix(in srgb, var(--batt-color, var(--neon)) 75%, transparent) 45%, transparent 60%),
-                radial-gradient(ellipse 6px 3.5px at 12px 9px, color-mix(in srgb, var(--batt-color, var(--neon)) 55%, transparent) 45%, transparent 60%);
-            background-size: 12px 100%;
-            background-repeat: repeat-x;
-            animation: batt-liquid-wave 2.2s linear infinite;
-            mix-blend-mode: screen;
-            pointer-events: none;
+            display: none;
         }
 
         @keyframes batt-liquid-wave {
@@ -5698,12 +5678,13 @@
                 icon: '🖱',
                 filters: [
                     { usagePage: 0xFFA1, usage: 0x10 },
+                    { usagePage: 0xFF01, usage: 0x10 },
                     { vendorId: 0xA8A4 },
                     { vendorId: 0xA8A5 },
                     { vendorId: 0x3837 },
                     { vendorId: 0x4012 }
                 ],
-                targetUsagePage: 0xFFA1,
+                targetUsagePages: [0xFFA1, 0xFF01],
                 reportLen: 64,
                 queryIntervalMs: 180000,
                 matchesDevice: function (d) {
@@ -5712,7 +5693,7 @@
                     const name = (d.productName || '').toUpperCase();
                     if (name.includes('MOUSE')) return true;
                     if (d.vendorId === 0xA8A4 || d.vendorId === 0xA8A5 || d.vendorId === 0x3837 || d.vendorId === 0x4012) return true;
-                    return (d.collections || []).some(function (c) { return c.usagePage === 0xFFA1; });
+                    return (d.collections || []).some(function (c) { return c.usagePage === 0xFFA1 || c.usagePage === 0xFF01; });
                 },
                 createQueryPacket: function (len) {
                     const p = new Uint8Array(len || 64);
@@ -5824,20 +5805,21 @@
                     battery: null,
                     isCharging: false,
                     isChargingLocked: false,
+                    isLive: false,
                     lastBattery: null,
                     pollTimer: null,
                     onInput: null,
                     samples: []
                 };
 
-                // 恢复此前缓存的硬件遥测状态（防止刷新页面时丢失上次已知电量与充电锁定状态）
+                // 恢复此前缓存的硬件遥测状态（仅作占位预览，刷新时不继承充电锁防止拔线后死锁）
                 const saved = LS.get('cyber-v14-periph-' + dev.id, null);
                 if (saved && typeof saved === 'object') {
                     if (typeof saved.battery === 'number') {
                         state.battery = saved.battery;
                         state.lastBattery = typeof saved.lastBattery === 'number' ? saved.lastBattery : saved.battery;
-                        state.isChargingLocked = Boolean(saved.isChargingLocked);
-                        state.isCharging = Boolean(saved.isCharging);
+                        state.isChargingLocked = false;
+                        state.isCharging = false;
                         state.samples = [saved.battery];
                     }
                 }
@@ -5846,6 +5828,7 @@
                     try {
                         const parsed = dev.parseBattery(e.data, e.reportId);
                         if (parsed && typeof parsed.battery === 'number') {
+                            state.isLive = true;
                             updateDeviceUI(dev.id, parsed.battery, parsed.isCharging);
                         }
                     } catch (err) { }
@@ -5934,12 +5917,14 @@
                 }
                 applyBatteryTier(b.sideBar, b.sideVal, pct, Boolean(isCharging));
 
-                if (b.chipVal) b.chipVal.textContent = (isCharging ? '⚡' : '') + pct + '%';
+                if (b.chipVal) b.chipVal.textContent = pct + '%';
                 if (b.chipFill) b.chipFill.style.width = pct + '%';
                 if (b.chipLiquid) b.chipLiquid.style.width = pct + '%';
                 if (b.chipBolt) b.chipBolt.hidden = !isCharging;
+                const isCached = Boolean(state && !state.isLive);
                 if (b.chip) {
                     b.chip.classList.remove('level-low', 'level-mid', 'level-high', 'is-low', 'is-charging');
+                    b.chip.classList.toggle('is-cached', isCached);
                     if (isCharging) {
                         b.chip.classList.add('is-charging');
                     } else if (pct < 30) {
@@ -5950,13 +5935,16 @@
                         b.chip.classList.add('level-high');
                     }
                     const devName = state && state.config ? state.config.name : b.defaultLabel;
+                    const cacheNote = isCached ? ' [缓存旧值]' : '';
                     const tipSuffix = ' · 单击刷新 / 双击切换充电';
-                    b.chip.title = `${devName}: ${pct}%${isCharging ? ' (充电中)' : ''}${tipSuffix}`;
+                    b.chip.title = `${devName}: ${pct}%${isCharging ? ' (充电中)' : ''}${cacheNote}${tipSuffix}`;
                 }
                 if (b.row) {
+                    b.row.classList.toggle('is-cached', isCached);
                     const devName = state && state.config ? state.config.name : b.defaultLabel;
+                    const cacheNote = isCached ? ' [缓存旧值]' : '';
                     const tipSuffix = ' · 单击刷新 / 双击切换充电';
-                    b.row.title = `${devName}: ${pct}%${isCharging ? ' (充电中)' : ''}${tipSuffix}`;
+                    b.row.title = `${devName}: ${pct}%${isCharging ? ' (充电中)' : ''}${cacheNote}${tipSuffix}`;
                 }
             }
 
@@ -5964,10 +5952,12 @@
                 if (document.hidden) return;
                 if (!state || !state.openedDevices || state.openedDevices.length === 0 || !state.config.createQueryPacket) return;
 
-                const targetUsagePage = state.config.targetUsagePage;
+                const targetPages = Array.isArray(state.config.targetUsagePages)
+                    ? state.config.targetUsagePages
+                    : (state.config.targetUsagePage ? [state.config.targetUsagePage] : []);
                 let targets = state.openedDevices;
-                if (targetUsagePage) {
-                    const matched = state.openedDevices.filter(d => (d.collections || []).some(c => c.usagePage === targetUsagePage));
+                if (targetPages.length) {
+                    const matched = state.openedDevices.filter(d => (d.collections || []).some(c => targetPages.includes(c.usagePage)));
                     if (matched.length > 0) targets = matched;
                 }
 
@@ -6023,10 +6013,13 @@
                 const matched = candidateDevices.filter(d => devConfig.matchesDevice(d));
                 if (matched.length === 0) return;
 
-                // 优先把包含 targetUsagePage 的通道排在前面
+                // 优先把包含目标遥测通道的接口排在前面
+                const prefPages = Array.isArray(devConfig.targetUsagePages)
+                    ? devConfig.targetUsagePages
+                    : (devConfig.targetUsagePage ? [devConfig.targetUsagePage] : []);
                 matched.sort((a, b) => {
-                    const hasA = (a.collections || []).some(c => c.usagePage === devConfig.targetUsagePage);
-                    const hasB = (b.collections || []).some(c => c.usagePage === devConfig.targetUsagePage);
+                    const hasA = (a.collections || []).some(c => prefPages.includes(c.usagePage));
+                    const hasB = (b.collections || []).some(c => prefPages.includes(c.usagePage));
                     return (hasB ? 1 : 0) - (hasA ? 1 : 0);
                 });
 
@@ -6047,6 +6040,7 @@
 
                 if (state.openedDevices.length > 0) {
                     if (devConfig.id === 'keyboard' && state.openedDevices.some(isWiredKeyboard)) {
+                        state.isLive = true;
                         state.isCharging = true;
                         state.isChargingLocked = true;
                         if (typeof state.battery === 'number') {
@@ -6184,6 +6178,7 @@
                     if (state && state.openedDevices.includes(e.device)) {
                         state.openedDevices = state.openedDevices.filter(d => d !== e.device);
                         if (state.openedDevices.length === 0) {
+                            state.isLive = false;
                             stopDevicePolling(state);
                             const b = bindings[devConfig.id];
                             if (b) {
