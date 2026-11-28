@@ -72,7 +72,7 @@
             --grid-color: rgba(0, 242, 255, 0.05);
             --scroll-track: rgba(128, 128, 128, 0.1);
             --scroll-thumb: rgba(0, 242, 255, 0.55);
-            --sidebar-w: 296px;
+            --sidebar-w: 306px;
             --card-scale: 1;
         }
 
@@ -233,10 +233,36 @@
 
         .side-panel {
             position: relative;
-            background: rgba(128, 128, 128, 0.035);
-            border: 1px solid rgba(128, 128, 128, 0.14);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.028), rgba(128, 128, 128, 0.02) 48%);
+            border: 1px solid rgba(128, 128, 128, 0.16);
             border-radius: 12px;
             padding: 14px 16px;
+        }
+
+        .side-panel::before,
+        .side-panel::after {
+            content: '';
+            position: absolute;
+            width: 7px;
+            height: 7px;
+            pointer-events: none;
+            opacity: 0.55;
+        }
+
+        .side-panel::before {
+            top: -1px;
+            left: -1px;
+            border-top: 1.5px solid var(--neon);
+            border-left: 1.5px solid var(--neon);
+            border-top-left-radius: 8px;
+        }
+
+        .side-panel::after {
+            bottom: -1px;
+            right: -1px;
+            border-bottom: 1.5px solid var(--neon-alt);
+            border-right: 1.5px solid var(--neon-alt);
+            border-bottom-right-radius: 8px;
         }
 
         .clock-wrap.side-panel {
@@ -638,14 +664,14 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
-            padding: 0 12px;
+            gap: 8px;
+            padding: 0 14px;
             background: var(--panel);
-            border: 1px solid var(--batt-color, var(--border));
-            border-radius: 15px;
-            color: var(--batt-color, var(--text-main));
+            border: 1px solid rgba(128, 128, 128, 0.22);
+            border-radius: 12px;
+            color: var(--text-main);
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             cursor: pointer;
             backdrop-filter: blur(10px);
             transition: border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
@@ -653,79 +679,51 @@
             outline: none;
             white-space: nowrap;
             overflow: hidden;
-            box-shadow: 0 0 8px color-mix(in srgb, var(--batt-color, var(--border)) 20%, transparent);
         }
 
         .periph-chip:hover,
         .periph-chip:focus-visible {
             border-color: var(--neon);
-            box-shadow: 0 0 14px color-mix(in srgb, var(--neon) 40%, transparent);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--neon) 16%, transparent);
             color: var(--neon);
         }
 
-        /* 保证大框内部的所有文字、图标浮在流体波浪之上清晰可辨 */
+        /* 保证大框内部的所有文字、图标浮在进度底条之上清晰可辨 */
         .periph-chip > *:not(.chip-liquid-fill) {
             position: relative;
             z-index: 2;
         }
 
-        /* 大框内部的高透流体波浪容器 */
+        /* 底部细条电量指示（克制高对比，不糊字） */
         .chip-liquid-fill {
             position: absolute;
-            top: 0;
+            top: auto;
             bottom: 0;
             left: 0;
+            height: 3px;
             width: 0%;
-            background: color-mix(in srgb, var(--batt-color, var(--neon)) 22%, transparent);
-            box-shadow: inset 0 0 5px color-mix(in srgb, var(--batt-color, var(--neon)) 35%, transparent),
-                        2px 0 6px color-mix(in srgb, var(--batt-color, var(--neon)) 50%, transparent);
-            overflow: hidden;
+            background: var(--batt-color, var(--neon));
+            opacity: 0.88;
             pointer-events: none;
             z-index: 1;
             transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* 大框流体第一层：高透渐变光底 (透明度高，随电量右侧高亮) */
-        .chip-liquid-fill::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(
-                90deg,
-                color-mix(in srgb, var(--batt-color, var(--neon)) 15%, transparent) 0%,
-                color-mix(in srgb, var(--batt-color, var(--neon)) 35%, transparent) 75%,
-                color-mix(in srgb, var(--batt-color, var(--neon)) 60%, transparent) 100%
-            );
-            opacity: 0.9;
-            pointer-events: none;
-        }
-
-        /* 大框流体第二层：从左向右奔流的宽幅起伏波浪 */
+        .chip-liquid-fill::before,
         .chip-liquid-fill::after {
-            content: '';
-            position: absolute;
-            top: -6px;
-            bottom: -6px;
-            left: 0;
-            width: 300%;
-            background-image:
-                radial-gradient(ellipse 14px 7px at 14px 6px, color-mix(in srgb, var(--batt-color, var(--neon)) 65%, transparent) 45%, transparent 60%),
-                radial-gradient(ellipse 14px 7px at 28px 22px, color-mix(in srgb, var(--batt-color, var(--neon)) 45%, transparent) 45%, transparent 60%);
-            background-size: 28px 100%;
-            background-repeat: repeat-x;
-            animation: batt-liquid-wave 2.2s linear infinite;
-            mix-blend-mode: screen;
-            pointer-events: none;
+            display: none;
         }
 
         .periph-chip .chip-icon {
-            font-size: 1.1rem;
+            font-size: 1rem;
             line-height: 1;
+            opacity: 0.88;
         }
 
         .periph-chip .chip-val {
             font-weight: 700;
             letter-spacing: 0.5px;
+            color: var(--batt-color, var(--text-main));
         }
 
         /* 手机式精密电池图标与进度条 */
@@ -835,37 +833,15 @@
             display: none !important;
         }
 
-        /* 充电中高能激荡状态：更为显眼、高频激涌的等离子光斑浪 */
+        /* 充电中状态：保留细微绿光提示，但不再整块过曝 */
         .periph-chip.is-charging {
             --batt-color: #00ff9d;
-            border-color: #00ff9d;
-            color: #00ff9d;
-            box-shadow: 0 0 14px rgba(0, 255, 157, 0.5), inset 0 0 6px rgba(0, 255, 157, 0.2);
-            animation: batt-charge-breath 2s ease-in-out infinite alternate;
+            border-color: rgba(0, 255, 157, 0.45);
         }
 
         .periph-chip.is-charging .chip-liquid-fill {
-            background: color-mix(in srgb, #00ff9d 30%, transparent);
-            box-shadow: inset 0 0 8px rgba(0, 255, 157, 0.6), 2px 0 10px rgba(0, 255, 157, 0.9);
-        }
-
-        .periph-chip.is-charging .chip-liquid-fill::before {
-            background: linear-gradient(
-                90deg,
-                rgba(0, 255, 157, 0.25) 0%,
-                rgba(114, 255, 182, 0.75) 45%,
-                rgba(255, 255, 255, 0.9) 75%,
-                rgba(0, 255, 157, 0.7) 100%
-            );
-            background-size: 200% 100%;
-            animation: batt-charge-surge 1.2s ease-in-out infinite alternate;
-            opacity: 0.95;
-        }
-
-        .periph-chip.is-charging .chip-liquid-fill::after {
-            animation: batt-liquid-wave 0.75s linear infinite;
-            filter: drop-shadow(0 0 4px #00ff9d);
-            opacity: 1;
+            background: #00ff9d;
+            box-shadow: 0 0 8px rgba(0, 255, 157, 0.55);
         }
 
         .periph-chip.is-charging .batt-body {
@@ -926,8 +902,7 @@
         .periph-chip.level-low,
         .periph-chip.is-low {
             --batt-color: #ff3366;
-            border-color: #ff3366;
-            color: #ff3366;
+            border-color: rgba(255, 51, 102, 0.45);
         }
 
         .periph-chip.level-low .batt-body,
@@ -957,8 +932,7 @@
         /* 30% - 60% 科技蓝 */
         .periph-chip.level-mid {
             --batt-color: #00b4ff;
-            border-color: #00b4ff;
-            color: #00b4ff;
+            border-color: rgba(0, 180, 255, 0.35);
         }
 
         .periph-chip.level-mid .batt-body {
@@ -973,8 +947,7 @@
         /* 60% 以上 充盈安全绿 */
         .periph-chip.level-high {
             --batt-color: #00ff9d;
-            border-color: #00ff9d;
-            color: #00ff9d;
+            border-color: rgba(0, 255, 157, 0.35);
         }
 
         .periph-chip.level-high .batt-body {
@@ -1530,20 +1503,27 @@
         /* 主题切换 */
         .theme-toggle {
             position: fixed;
-            top: 20px;
-            right: 20px;
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            border: 1px solid var(--border);
+            top: 29px;
+            right: 34px;
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            border: 1px solid rgba(128, 128, 128, 0.22);
             background: var(--panel);
             color: var(--neon);
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 1001;
-            font-size: 20px;
-            transition: all 0.3s;
+            font-size: 19px;
+            cursor: pointer;
+            transition: border-color 0.25s, box-shadow 0.25s, transform 0.2s;
+        }
+
+        @media (min-width: 769px) {
+            .search-container {
+                padding-right: 58px;
+            }
         }
 
         .theme-toggle:hover {
@@ -1867,13 +1847,14 @@
             list-style: none;
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            gap: 8px;
             cursor: pointer;
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.72rem;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.4px;
             color: var(--neon);
             user-select: none;
+            white-space: nowrap;
         }
 
         .sys-config-summary::-webkit-details-marker {
@@ -1884,6 +1865,7 @@
             content: '▸';
             font-size: 0.8rem;
             transition: transform 0.2s ease;
+            flex-shrink: 0;
         }
 
         .sys-config-panel[open] .sys-config-summary::after {
@@ -1891,11 +1873,42 @@
         }
 
         .sys-config-meta {
-            font-size: 0.65rem;
+            font-size: 0.62rem;
             color: var(--text-sub);
-            letter-spacing: 0.8px;
+            letter-spacing: 0.6px;
             margin-left: auto;
-            margin-right: 8px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: rgba(128, 128, 128, 0.08);
+            border: 1px solid rgba(128, 128, 128, 0.16);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .sys-extra-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .sys-extra-row .sidebar-hack-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 5px 6px;
+            border-radius: 6px;
+            font-size: 0.68rem;
+            border-color: color-mix(in srgb, var(--neon-alt) 48%, transparent);
+            background: color-mix(in srgb, var(--neon-alt) 10%, transparent);
+            color: var(--text-main);
+            white-space: nowrap;
+        }
+
+        .sys-extra-row .sidebar-hack-btn:hover {
+            border-color: var(--neon-alt);
+            box-shadow: 0 0 10px color-mix(in srgb, var(--neon-alt) 35%, transparent);
         }
 
         .sys-config-body {
@@ -4073,7 +4086,7 @@
         <details class="side-panel sys-config-panel" id="sys-config-panel">
             <summary class="sys-config-summary">
                 <span>SYS_CONFIG</span>
-                <span class="sys-config-meta">SCALE · FX · HACK</span>
+                <span class="sys-config-meta">FX · SCALE</span>
             </summary>
             <div class="sys-config-body">
                 <div class="scale-panel" id="scale-panel">
@@ -4087,10 +4100,7 @@
                 <div class="fx-panel" id="fx-panel">
                     <div class="stat-label">
                         <span>MOUSE_FX</span>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <button type="button" class="sidebar-hack-btn" id="sidebar-hack-btn" aria-label="启动黑客矩阵终端" title="启动代码雨与黑客终端 (快捷键 ~ 或 `)">⚡ HACK</button>
-                            <button type="button" class="fx-master-badge" id="fx-master-btn" aria-label="鼠标动效总开关" title="切换鼠标动效总开关">ON</button>
-                        </div>
+                        <button type="button" class="fx-master-badge" id="fx-master-btn" aria-label="鼠标动效总开关" title="切换鼠标动效总开关">ON</button>
                     </div>
                     <div class="fx-grid">
                         <button type="button" class="fx-chip is-active" id="fx-glow-chip" data-fx="glow" aria-pressed="true" title="随动环境漫反射柔光">
@@ -4105,19 +4115,22 @@
                         <button type="button" class="fx-chip is-active" id="fx-trail-chip" data-fx="trail" aria-pressed="true" title="移动等离子光子火花流光">
                             <span class="chip-dot"></span><span>粒子尾迹</span>
                         </button>
+                    </div>
+                    <div class="sys-extra-row">
                         <button type="button" class="fx-chip" id="fx-scanlines-chip" data-fx="scanlines" aria-pressed="false" title="复古 CRT 屏幕扫描线纹理">
                             <span class="chip-dot"></span><span>CRT 扫描线</span>
                         </button>
+                        <button type="button" class="sidebar-hack-btn" id="sidebar-hack-btn" aria-label="启动黑客矩阵终端" title="启动代码雨与黑客终端 (快捷键 ~ 或 `)">⚡ HACK 终端</button>
                     </div>
                 </div>
             </div>
         </details>
 
         <div class="side-panel" style="flex: 1; display: flex; flex-direction: column; min-height: 0;">
-            <div class="stat-label" style="color: var(--neon-alt);">[ MEMO_PAD ]</div>
+            <div class="stat-label"><span style="color: var(--neon-alt);">[ MEMO_PAD ]</span><span style="opacity: 0.55; font-size: 0.62rem;">LOCAL</span></div>
             <label for="memo-in" class="sr-only"
                    style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">新增备忘</label>
-            <input type="text" id="memo-in" placeholder="+ Add new note...">
+            <input type="text" id="memo-in" placeholder="> Add new note...">
             <div id="memo-list" role="list"></div>
         </div>
     </aside>
